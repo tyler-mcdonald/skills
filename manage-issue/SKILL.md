@@ -35,13 +35,12 @@ Leave out a section with nothing in it. Use only these plain-text labels, no hea
    - Apply them.
 
 2. Get approval
-   - Show the changes as a `diff` code block against the current issue text: only the added and removed lines for an existing issue, all additions for a new one.
-   - Ask for approval in the same message, not with the `AskUserQuestion` tool.
-   - After each revision, show the diff again and ask again.
+   - Write each issue's body to its own Markdown file, starting from the current issue text for an existing issue, and ask for approval with each title and file path in the same message, not with the `AskUserQuestion` tool.
+   - Make each revision with Edit on the file, so only the changes show, and ask again.
 
 3. Post it
-   - For an existing issue, use `gh issue edit <ref> --body-file <file>`, keeping any existing body text above yours.
-   - Otherwise, `gh issue create`.
+   - For an existing issue, use `gh issue edit <ref> --body-file <file>`.
+   - Otherwise, `gh issue create --body-file <file>`.
    - Add a new issue to the project board with `gh project item-add 1 --owner tyler-mcdonald --url <issue url>`.
 
 ## Example
