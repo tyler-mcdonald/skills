@@ -13,15 +13,13 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 
 2. Agree on a plan
 
-   If the user explicitly approved a plan in this chat, use it as the draft and start at the subagent reviews. Loose agreement (e.g. "sounds good") isn't approval: show the plan and ask the user to approve it first in the same message, not with the `AskUserQuestion` tool.
+   If the user explicitly approved a plan in this chat, use it as the draft and start at the stress test. Loose agreement (e.g. "sounds good") isn't approval: show the plan and ask the user to approve it first in the same message, not with the `AskUserQuestion` tool.
 
    1. If there's an issue, set its Status to "Planning" with the `set-issue-status` skill.
    2. Explore the repo's local checkout, read-only (no worktree, no file changes), enough to see how this area is built: relevant files, patterns, conventions.
    3. Draft a concrete plan and present it.
    4. Spawn a fresh **Stress test** subagent given only the plan and the repo path.
    5. Answer its questions: look up facts yourself and ask the user only about decisions. Revise the plan or push back with reasoning. If its questions are still open, send them back to it for another round.
-   6. Spawn the **Engineering review** subagent given the revised plan and the repo path.
-   7. Answer each question: look up facts yourself and ask the user only about decisions. Revise the plan or push back with reasoning.
 
 3. Scope it
    1. Split the plan into one issue per part that can ship on its own (e.g. a backend config change and a frontend behavior change). Keep parts together only when one can't work without the other.
@@ -40,24 +38,17 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 
 ## Subagents
 
-### Engineering review
-
-- Model: Sonnet.
-- Raises specific questions regarding engineering quality, where a concern applies:
-  - Scalability
-  - Maintainability
-  - Simplicity of design
-- Answers what the code or docs can answer itself, and raises only decisions and what it couldn't answer.
-- No questions is a valid answer.
-
 ### Stress test
 
-- Model: Haiku.
+- Model: Sonnet.
 - Reads the code and systems the plan touches.
 - Raises questions about the plan's assumptions and gaps that would change the requirements or need the user's decision.
+- Asks whether there's a simpler way to meet the goal.
+- Flags hard-to-reverse choices (such as data model, public APIs, new dependencies) and departures from the repo's existing patterns.
 - Flags anything beyond the goal, and parts that could ship as their own issue.
 - Answers what the code or docs can answer itself, and raises only decisions and what it couldn't answer.
 - Skips implementation details.
+- No questions is a valid answer.
 
 ## Rules
 
