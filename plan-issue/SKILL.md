@@ -13,7 +13,7 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 
 2. Agree on a plan
 
-   If the user explicitly approved a plan in this chat, use it as the draft and start at the subagent reviews. Loose agreement (e.g. "sounds good") isn't approval: ask the user to approve it first with the `AskUserQuestion` tool.
+   If the user explicitly approved a plan in this chat, use it as the draft and start at the subagent reviews. Loose agreement (e.g. "sounds good") isn't approval: show the plan and ask the user to approve it first in the same message, not with the `AskUserQuestion` tool.
 
    1. If there's an issue, set its Status to "Planning" with the `set-issue-status` skill.
    2. Explore the repo's local checkout, read-only (no worktree, no file changes), enough to see how this area is built: relevant files, patterns, conventions.
@@ -28,7 +28,7 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
    2. Present your recommendation for the user's approval.
 
 4. Write it
-   - Write the plan into the issue with the `write-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
+   - Write the plan into the issue with the `manage-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
 
 5. Mark it ready
    - Set every issue written in **Write it**, including new sub-issues, to "Ready to work" with the `set-issue-status` skill.
