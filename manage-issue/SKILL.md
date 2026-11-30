@@ -1,6 +1,6 @@
 ---
-name: write-issue
-description: How to write a GitHub issue's title and body. Use for issue text; to plan, split, or record an agreed plan, use `plan-issue`.
+name: manage-issue
+description: Write, edit, and post a GitHub issue's title and body, with the user's approval. Use to create or update an issue's text; to plan, split, or record an agreed plan, use `plan-issue`.
 ---
 
 Write it for the agent that implements it, in plain language a person can read. Keep it short.
@@ -35,8 +35,9 @@ Leave out a section with nothing in it. Use only these plain-text labels, no hea
    - Apply them.
 
 2. Get approval
-   - Show the title and body as a `diff` code block against the current issue text (all additions for a new issue), and ask for approval in the same message.
-   - After each revision, show the full diff against the current issue text and ask again.
+   - Show the changes as a `diff` code block against the current issue text: only the added and removed lines for an existing issue, all additions for a new one.
+   - Ask for approval in the same message, not with the `AskUserQuestion` tool.
+   - After each revision, show the diff again and ask again.
 
 3. Post it
    - For an existing issue, use `gh issue edit <ref> --body-file <file>`, keeping any existing body text above yours.

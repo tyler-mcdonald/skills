@@ -28,7 +28,7 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
    2. Present your recommendation for the user's approval.
 
 4. Write it
-   - Write the plan into the issue with the `write-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
+   - Write the plan into the issue with the `manage-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
 
 5. Mark it ready
    - Set every issue written in **Write it**, including new sub-issues, to "Ready to work" with the `set-issue-status` skill.
