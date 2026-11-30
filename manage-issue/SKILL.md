@@ -35,7 +35,8 @@ Leave out a section with nothing in it. Use only these plain-text labels, no hea
    - Apply them.
 
 2. Get approval
-   - Write each issue's body to its own Markdown file, starting from the current issue text for an existing issue, and ask for approval with each title and file path in the same message, not with the `AskUserQuestion` tool.
+   - Write each issue's body to its own Markdown file, starting from the current issue text for an existing issue.
+   - Ask for approval with each title and file path in the same message, not with the `AskUserQuestion` tool.
    - Make each revision with Edit on the file, so only the changes show, and ask again.
 
 3. Post it
