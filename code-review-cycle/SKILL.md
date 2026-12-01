@@ -42,7 +42,7 @@ You also never summarize, reword, or add to anything that passes between agents.
    Max 3 rounds.
 
    1. Round 1's mode is `full`. Each later round's mode is `verify` if the previous round scored 4 or 5, otherwise `full`.
-   2. Spawn a fresh Opus subagent with the reviewer message.
+   2. Spawn a fresh subagent with the reviewer message: Opus for `full`, Sonnet for `verify`.
    3. When it returns, read `round-<n>.json`.
 
 3. Stop check
