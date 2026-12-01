@@ -60,7 +60,7 @@ model: sonnet
    2. Invoke `handle-pr-review` with the PR number, handling only `<bot login>`'s threads.
 
 7. Report
-   - Keep it brief: where it stopped and why, or the final score, plus the refine findings applied and rejected, any split PRs' full URLs, the bot outcome, the CI outcome, and the PR's full URL.
+   - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot outcome, the CI outcome, and the PR's full URL.
 
 ## Thread check
 
