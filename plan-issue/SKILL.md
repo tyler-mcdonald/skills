@@ -23,7 +23,8 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 
 3. Scope it
    1. Split the plan into one issue per part that can ship on its own (e.g. a backend config change and a frontend behavior change). Keep parts together only when one can't work without the other.
-   2. Present your recommendation for the user's approval.
+   2. Prefer a preparatory refactor when restructuring the code first would make the feature cleaner or easier to maintain. Make each behavior-preserving refactor its own issue, blocking the feature.
+   3. Present your recommendation for the user's approval.
 
 4. Write it
    - Write the plan into the issue with the `manage-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
