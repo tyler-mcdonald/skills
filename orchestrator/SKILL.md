@@ -26,7 +26,7 @@ model: sonnet
 ## Finish steps
 
 1. Effort
-   1. Invoke `determine-review-effort` with the PR's base branch.
+   1. Run `~/.claude/skills/shared/determine_review_effort.py <base>`, where `<base>` is the PR's base branch.
    2. If it fails, stop here and report its error.
 
 2. Refine
