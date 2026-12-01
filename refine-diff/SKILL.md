@@ -10,9 +10,8 @@ Checks only report. You decide on every finding and make the changes.
 - `review-clean-code`
 - `review-component-state`
 - `review-duplication`
-- `review-library-usage`
 
-To add a check, add a skill that reports findings with citations, and list it here.
+To add a check, add a skill with a `Reviewer message` that reports findings with citations, and list it here.
 
 ## Steps
 
@@ -27,8 +26,9 @@ To add a check, add a skill that reports findings with citations, and list it he
      - The goal is the issue or request you were given.
    - Read the goal, including an issue's comments.
 
-2. Run the Checks
-   - Invoke each check under `Checks` with the `Skill` tool, passing the base.
+2. Run the Reviewer
+   - Fill in the Reviewer message's placeholders: `<checks>` from `Checks`, and `<skills dir>` as the parent of this skill's base directory.
+   - Spawn one Sonnet subagent with it.
    - Don't review the diff yourself.
 
 3. Judge Each Finding
@@ -45,3 +45,7 @@ To add a check, add a skill that reports findings with citations, and list it he
 
 5. Report Results
    - Reply with each check and whether it ran, the commit you pushed or "no changes", then one line per finding: applied, or rejected and why.
+
+## Reviewer message
+
+> Run these checks on `git diff origin/<base>...HEAD` in `<worktree path>`: `<checks>`. For each, follow the `Reviewer message` in `<skills dir>/<check>/SKILL.md`, filling in its `<files>` or `<components>` from the diff. Skip a check with nothing to review. Reply with each check's name, then its findings, "none", or "skipped".
