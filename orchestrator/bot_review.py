@@ -21,6 +21,7 @@ BOX_POLL_SECONDS = 10
 REVIEW_TIMEOUT_SECONDS = 15 * 60
 REVIEW_POLL_SECONDS = 60
 GH_TIMEOUT_SECONDS = 30
+SET_STATUS_TIMEOUT_SECONDS = 120
 
 
 def gh(*args):
@@ -125,12 +126,17 @@ def review_done(repo, comment_id, bot):
 
 
 def set_in_review(issue_url):
-    subprocess.run(
+    result = subprocess.run(
         [sys.executable, str(SET_ISSUE_STATUS), issue_url, "In review"],
         check=True,
         capture_output=True,
         text=True,
+        timeout=SET_STATUS_TIMEOUT_SECONDS,
     )
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    if result.stdout:
+        print(result.stdout, end="", file=sys.stderr)
 
 
 def bot_review(pr, issue_url, repo, root):
