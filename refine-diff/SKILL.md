@@ -38,9 +38,8 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
 
 4. Verify and Push
    - If you applied none, go to "Report Results".
-   - Invoke `run-checks`.
-   - Fix failures you caused.
    - Commit.
+   - Invoke `run-checks`; in a repo with CI, it pushes and waits for CI.
    - `git push -u origin HEAD` (never force-push).
 
 5. Report Results

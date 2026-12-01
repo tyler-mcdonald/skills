@@ -51,7 +51,7 @@ Levels, high to low: Blocker → Major → Minor → Nit.
 
 1. `score = 5 − Majors − (1 if any Minors else 0)`
 2. Blockers: 1 → score is 2; 2 or more → score is 1.
-3. Any project check (tests, lint, typecheck) failing → cap at 2.
+3. Any project check (tests, lint, typecheck, or a CI check) failing → cap at 2.
 4. Clamp to 1–5.
 
 The score has roughly ±1 run-to-run variance because the review doesn't find identical issues every time. Always compare scores taken at the same effort level.
