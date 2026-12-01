@@ -1,6 +1,6 @@
 ---
 name: run-checks
-description: Run a branch's checks, in CI when the repo's GitHub workflows run them on PRs, otherwise locally with lint, typecheck, and the changed files' tests. Use only when a skill's step tells you to invoke it.
+description: Run a branch's checks and fix what fails. Use only when a skill's step tells you to invoke it.
 ---
 
 ## Steps
