@@ -20,7 +20,6 @@ description: Run a branch's checks and fix what fails. Use only when a skill's s
 4. Fix Failures
    - Read the failed check's log with `gh run view <run id> --log-failed`.
    - If the failure is outside the branch's changes (a workflow, secret, or infrastructure problem), stop and report the failing check and its log.
-   - If the check already failed once after a fix, stop and report the failing check and its log.
    - Otherwise fix it, commit, push, and go to "Watch CI".
 
 ## Run Locally

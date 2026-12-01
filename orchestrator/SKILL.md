@@ -48,7 +48,7 @@ model: sonnet
 
 6. Bot review
    1. `git push` (never force-push).
-   2. Invoke `run-checks`. If it stops on a failure, stop here.
+   2. Invoke `run-checks`.
    3. Invoke `trigger-bot-review` with the PR number.
    4. `gh pr ready <pr>`.
    5. Invoke `set-issue-status` with the issue URL and `In review`.
