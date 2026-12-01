@@ -42,25 +42,24 @@ You also never summarize, reword, or add to anything that passes between agents.
    Max 3 rounds.
 
    1. Round 1's mode is `full`. Each later round's mode is `verify` if the previous round scored 4 or 5, otherwise `full`.
-   2. Spawn a fresh Opus subagent with the reviewer message.
+   2. Spawn a fresh subagent with the reviewer message: Opus for `full`, Sonnet for `verify`.
    3. When it returns, read `round-<n>.json`.
 
 3. Stop check
 
    Check these in order:
 
-   1. Score is 5 and every `fix: true` finding is escalated (or there are none) → stop: `score_5`. A 5 with unescalated duplication goes on to a fix round, so duplication is fixed in the first fix round.
+   1. Score is 5 and every `fix: true` finding is escalated (or there are none) → stop: `score_5`. A 5 with unescalated duplication goes on to a fix round, so duplication is fixed in the first fix round and that fix is reviewed.
    2. This was round 3 → stop: `max_rounds`.
    3. Every `fix: true` finding matches, by root cause, an escalation in an earlier `fix-<n>.json` → stop: `needs_decision`. The caller rules on them, each ruling goes into the goal's body as step 1 describes, then the cycle re-runs.
 
-   If a fix round stops the loop, the final score is that of the round it fixed; otherwise the loop ends on a review of the latest code.
+   The loop always ends on a review of the latest code, so the final score reflects the last fix.
 
 4. Fix round
    1. Spawn a separate fresh Opus subagent with the fixer message, passing the ids of `fix: true` findings that aren't escalated.
    2. When it returns, read `fix-<n>.json`.
    3. If its `commit` is null, the code didn't change, so stop without another review: `needs_decision` if it escalated anything, otherwise `no_changes`.
-   4. If round `<n>` scored 4 or 5, every `checks` value is `pass`, and it escalated nothing, stop without re-reviewing: `fixed`.
-   5. Otherwise go back to Review round.
+   4. Otherwise go back to step 2.
 
 5. Report
    - Report to the caller, built from the run files. Keep it brief: goal source, final score, stop reason, a summary table with one row per round (score, commit, what changed), open escalations with the decision needed, accepted findings, beyond-the-goal findings with their follow-ups, and pre-existing issues.
