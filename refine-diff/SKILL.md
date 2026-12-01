@@ -16,7 +16,7 @@ To add a check, add a skill that reports findings with citations, and list it he
 
 ## Steps
 
-1. Set Base And Goal
+1. Set Base and Goal
    - Fetch `origin`.
    - With a PR argument:
      - Work on its branch, in the worktree that already has it, else invoke `setup-worktree` and run `gh pr checkout <pr>`.
@@ -27,7 +27,7 @@ To add a check, add a skill that reports findings with citations, and list it he
      - The goal is the issue or request you were given.
    - Read the goal, including an issue's comments.
 
-2. Run The Checks
+2. Run the Checks
    - Invoke each check under `Checks` with the `Skill` tool, passing the base.
    - Don't review the diff yourself.
 
@@ -36,7 +36,7 @@ To add a check, add a skill that reports findings with citations, and list it he
    - Apply it, or reject it with a reason.
    - Reject findings that conflict with the goal or with another finding.
 
-4. Verify And Push
+4. Verify and Push
    - If you applied none, go to "Report Results".
    - Invoke `run-checks`.
    - Fix failures you caused.
