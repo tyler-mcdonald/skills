@@ -27,7 +27,8 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
    - Read the goal, including an issue's comments.
 
 2. Run the Reviewer
-   - Spawn one Sonnet subagent with the Reviewer message. `<skills dir>` is the parent of this skill's base directory.
+   - Fill in the Reviewer message's placeholders: `<checks>` from `Checks`, and `<skills dir>` as the parent of this skill's base directory.
+   - Spawn one Sonnet subagent with it.
    - Don't review the diff yourself.
 
 3. Judge Each Finding
@@ -47,4 +48,4 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
 
 ## Reviewer message
 
-> For each check under `Checks` in `<skills dir>/refine-diff/SKILL.md`, follow its `Reviewer message` in `<skills dir>/<check>/SKILL.md` against `origin/<base>` in `<worktree path>`, filling in its placeholders from this diff. Skip a check with nothing to review. Don't edit files. Reply with each check's name, then its findings, "none", or "skipped".
+> Run these checks on `git diff origin/<base>...HEAD` in `<worktree path>`: `<checks>`. For each, follow the `Reviewer message` in `<skills dir>/<check>/SKILL.md`, filling in its `<files>` or `<components>` from the diff. Skip a check with nothing to review. Reply with each check's name, then its findings, "none", or "skipped".
