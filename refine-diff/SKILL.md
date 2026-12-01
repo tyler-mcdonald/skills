@@ -21,7 +21,7 @@ To add a check, add a skill that reports findings with citations, and list it he
    - Otherwise: the base is the argument, else the default branch. The goal is the issue or request you were given.
 2. Read the goal, including an issue's comments.
 3. Invoke each check under `Checks` with the `Skill` tool, passing the base. Never review the diff yourself instead.
-4. For each finding, check its citation and decide: apply it, or reject it with a reason. Reject findings that conflict with the goal or with another finding. Reject findings that restructure code the goal doesn't need, and list them as follow-ups.
+4. For each finding, check its citation and decide: apply it, or reject it with a reason. Reject findings that conflict with the goal or with another finding.
 5. If you applied any:
    1. Invoke `run-checks`.
    2. Fix failures you caused.
