@@ -20,6 +20,8 @@ Use these parts, in this order, separated by a blank line:
 
 Leave out a section with nothing in it. Use only these plain-text labels, no headings. Leave out background, alternatives considered, file-by-file plans, and filler.
 
+For a parent issue, the body is one sentence describing its highest-level behavior, with no implementation or sub-issue details.
+
 ## Steps
 
 1. Review the draft
