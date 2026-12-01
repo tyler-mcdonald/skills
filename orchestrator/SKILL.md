@@ -26,8 +26,9 @@ model: sonnet
 ## Finish steps
 
 1. Refine
-   1. Spawn a fresh Sonnet subagent with the refine message.
-   2. Wait for its reply.
+   1. Skip this unless `~/.claude/skills/code-review-cycle/determine_code_review_effort.py <base>` prints `high`, where `<base>` is the PR's base branch.
+   2. Spawn a fresh Sonnet subagent with the refine message.
+   3. Wait for its reply.
 
 2. Review
    1. Invoke `code-review-cycle` with the PR number.
@@ -60,7 +61,7 @@ model: sonnet
    2. Invoke `handle-pr-review` with the PR number, handling only `<bot login>`'s threads.
 
 7. Report
-   - Keep it brief: where it stopped and why, or the final score, plus the refine findings applied and rejected, any split PRs' full URLs, the bot outcome, the CI outcome, and the PR's full URL.
+   - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot outcome, the CI outcome, and the PR's full URL.
 
 ## Thread check
 
