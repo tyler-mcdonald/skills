@@ -26,7 +26,7 @@ model: sonnet
 ## Finish steps
 
 1. Refine
-   1. Skip this unless `~/.claude/skills/code-review-cycle/determine_code_review_effort.py <base>` prints `high`, where `<base>` is the PR's base branch.
+   1. Skip this if `~/.claude/skills/code-review-cycle/determine_code_review_effort.py <base>` prints `low`, where `<base>` is the PR's base branch.
    2. Spawn a fresh Sonnet subagent with the refine message.
    3. Wait for its reply.
 
