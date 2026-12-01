@@ -15,7 +15,7 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
 
 ## Steps
 
-1. Set Base And Goal
+1. Set Base and Goal
    - Fetch `origin`.
    - With a PR argument:
      - Work on its branch, in the worktree that already has it, else invoke `setup-worktree` and run `gh pr checkout <pr>`.
@@ -26,7 +26,7 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
      - The goal is the issue or request you were given.
    - Read the goal, including an issue's comments.
 
-2. Run The Reviewer
+2. Run the Reviewer
    - Spawn one Sonnet subagent with the Reviewer message. `<skills dir>` is the parent of this skill's base directory.
    - Don't review the diff yourself.
 
@@ -35,7 +35,7 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
    - Apply it, or reject it with a reason.
    - Reject findings that conflict with the goal or with another finding.
 
-4. Verify And Push
+4. Verify and Push
    - If you applied none, go to "Report Results".
    - Invoke `run-checks`.
    - Fix failures you caused.
