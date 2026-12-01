@@ -25,23 +25,28 @@ model: sonnet
 
 ## Finish steps
 
-1. Refine
-   1. Spawn a fresh Sonnet subagent with the refine message.
-   2. Wait for its reply.
+1. Determine Review Effort
+   1. Run `~/.claude/skills/shared/determine_review_effort.py <base>`, where `<base>` is the PR's base branch.
+   2. If it fails, stop here and report its error.
 
-2. Review
-   1. Invoke `code-review-cycle` with the PR number.
+2. Refine
+   1. Skip this if the effort is `low`.
+   2. Spawn a fresh Sonnet subagent with the refine message.
+   3. Wait for its reply.
+
+3. Review
+   1. Invoke `code-review-cycle` with the PR number and the effort.
    2. If it stops without a final score of 4 or 5, stop here and leave the PR as a draft.
    3. Otherwise continue to Sync — its report is not the end of your run.
 
-3. Sync
+4. Sync
    1. `git fetch origin && git merge --no-edit origin/<target>`, where target is the PR's base branch.
    2. Resolve any conflicts, keeping the intent of both sides, then `git commit --no-edit`.
 
-4. Split
+5. Split
    1. Invoke `split-pr` with the PR number.
 
-5. Bot review
+6. Bot review
    1. `git push` (never force-push).
    2. Run `gh pr checks <pr> --watch --fail-fast` in the background.
    3. If CI fails, fix it and push until it passes.
@@ -52,15 +57,15 @@ model: sonnet
    8. Read the triggered bot's row in `trigger-bot-review/review-bots.md`. If its "Done when" is `Unknown`, stop here.
    9. Run the bot wait in the background and wait for it to exit. If it prints anything other than `done`, stop here.
 
-6. Handle bot review
+7. Handle bot review
 
    One pass only — don't re-trigger the bot or CI.
 
    1. Run the thread check. If it prints `[]`, go to Report.
    2. Invoke `handle-pr-review` with the PR number, handling only `<bot login>`'s threads.
 
-7. Report
-   - Keep it brief: where it stopped and why, or the final score, plus the refine findings applied and rejected, any split PRs' full URLs, the bot outcome, the CI outcome, and the PR's full URL.
+8. Report
+   - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot outcome, the CI outcome, and the PR's full URL.
 
 ## Thread check
 
