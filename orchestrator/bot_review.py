@@ -86,10 +86,15 @@ def poll(check, timeout, interval):
     while True:
         try:
             result = check()
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        except (
+            subprocess.CalledProcessError,
+            subprocess.TimeoutExpired,
+            ValueError,
+        ) as error:
+            stderr = getattr(error, "stderr", "") or ""
             if not checked:
-                sys.exit(f"{error}\n{error.stderr or ''}")
-            print(error, error.stderr or "", sep="\n", file=sys.stderr)
+                sys.exit(f"{error}\n{stderr}")
+            print(error, stderr, sep="\n", file=sys.stderr)
         else:
             checked = True
             if result:

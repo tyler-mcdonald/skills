@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-import subprocess
 import sys
-import time
 
+from bot_review import poll
 from unhandled_bot_threads import fetch_threads, unhandled_bot_threads
 
 POLL_SECONDS = 60
@@ -10,23 +9,12 @@ TIMEOUT_SECONDS = 35 * 60
 
 
 def await_threads_handled(pr, bot, repo):
-    deadline = time.monotonic() + TIMEOUT_SECONDS
-    fetched = False
-    while True:
-        try:
-            threads = fetch_threads(pr, repo)
-        except (subprocess.CalledProcessError, ValueError) as error:
-            if not fetched:
-                sys.exit(f"{error}\n{getattr(error, 'stderr', '') or ''}")
-            print(error, file=sys.stderr)
-        else:
-            fetched = True
-            if not unhandled_bot_threads(threads, bot):
-                return "done"
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return "timeout"
-        time.sleep(min(POLL_SECONDS, remaining))
+    done = poll(
+        lambda: not unhandled_bot_threads(fetch_threads(pr, repo), bot),
+        TIMEOUT_SECONDS,
+        POLL_SECONDS,
+    )
+    return "done" if done else "timeout"
 
 
 if __name__ == "__main__":

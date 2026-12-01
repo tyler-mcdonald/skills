@@ -98,6 +98,10 @@ class PollTest(unittest.TestCase):
         error = subprocess.TimeoutExpired("gh", br.GH_TIMEOUT_SECONDS)
         self.assertEqual(self.run_polls([False, error, True]), (True, 3))
 
+    def test_bad_json_retries_next_poll(self):
+        error = ValueError("Expecting value")
+        self.assertEqual(self.run_polls([False, error, True]), (True, 3))
+
     def test_first_check_failure_exits(self):
         error = subprocess.CalledProcessError(1, "gh", stderr="HTTP 404")
         with self.assertRaises(SystemExit) as exit:
