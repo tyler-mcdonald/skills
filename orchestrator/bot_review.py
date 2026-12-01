@@ -130,11 +130,13 @@ def set_in_review(issue_url):
 
 def bot_review(pr, issue_url, repo, root):
     bot = pick_bot(root)
-    comment_id = bot and trigger(pr, repo, bot)
+    if bot is None:
+        gh("pr", "ready", pr, "-R", repo)
+        set_in_review(issue_url)
+        return "none"
+    comment_id = trigger(pr, repo, bot)
     gh("pr", "ready", pr, "-R", repo)
     set_in_review(issue_url)
-    if bot is None:
-        return "none"
     done = poll(
         lambda: review_done(repo, comment_id, bot),
         REVIEW_TIMEOUT_SECONDS,
