@@ -32,9 +32,9 @@ If none match, ask which repo. Work from that repo's local checkout.
 
 2. Change
    - Make the change.
-   - Run the project's checks (tests, lint).
 
 3. Ship
    - Commit and `git push -u origin HEAD`.
    - Open the PR with the `open-pr` skill.
+   - Invoke `run-checks`.
    - Return the PR URL.

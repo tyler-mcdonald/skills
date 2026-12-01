@@ -21,7 +21,7 @@ QA is a quick loop with the user: make fixes until they say pass, without runnin
    - Repeat Give the table with the updated rows.
 
 4. Finish
-   - On a pass, run the project's checks (tests, lint) and fix any failures.
+   - On a pass, invoke `run-checks`.
    - Stop the servers and reply "QA passed".
 
 5. Update the issue
