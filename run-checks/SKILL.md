@@ -14,12 +14,11 @@ description: Run a branch's checks and fix what fails, in CI if the repo has it,
    - If the branch has no PR, open one with the `open-pr` skill.
 
 3. Watch CI
-   - Run `gh pr checks <pr> --watch` in the background, in a shell loop that retries while it reports no checks.
-   - If every check passes, stop here.
-   - If it isn't done after 5 minutes, see why with `gh pr checks <pr> --json name,state`:
-     - Any failed: go to "Fix Failures".
-     - Any `IN_PROGRESS`: keep watching, for up to 15 more minutes, then stop and report them.
-     - Otherwise: go to "Run Locally" for the checks that haven't passed, then report what's still pending in CI.
+   - Poll `gh pr checks <pr> --json name,state` in a background shell loop that exits when every check has finished, or after 5 minutes.
+   - If every check passed, stop here.
+   - If any failed, go to "Fix Failures".
+   - If any are still running, run the loop once more, then stop and report them.
+   - Otherwise CI is stuck: go to "Run Locally" for the checks that haven't passed, then report what's still pending.
 
 4. Fix Failures
    - Read the failed check's log with `gh run view <run id> --log-failed`.
