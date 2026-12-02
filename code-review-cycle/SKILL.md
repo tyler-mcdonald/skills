@@ -20,7 +20,7 @@ You also never summarize, reword, or add to anything that passes between agents.
 | File | Written by | Contents |
 |---|---|---|
 | `run.json` | coordinator | `{ "repo_dir", "target", "base", "pr", "effort", "goal_source" }` |
-| `checks-<n>.json` | checks | `{ "passed", "failing": [{ "check", "reason" }], "commit" }` — `checks-0` before round 1, `checks-<n>` after fix round `n`. |
+| `checks-<n>.json` | checks | `{ "passed", "failing": [{ "check", "reason" }] }` — `checks-0` before round 1, `checks-<n>` after fix round `n`. |
 | `round-<n>.json` | reviewer | The rubric's JSON block for round `n`. |
 | `fix-<n>.json` | fixer | `{ "results": [{ "finding_id", "status", "note" }], "commit", "escalations": [{ "finding_id", "decision_needed" }] }` |
 
@@ -70,8 +70,8 @@ You also never summarize, reword, or add to anything that passes between agents.
    4. Otherwise go back to "Checks".
 
 6. Report
-   - Report to the caller, built from the run files. Keep it brief: goal source, final score, stop reason, a summary table with one row per round (score, commit, what changed), open escalations with the decision needed, accepted findings, beyond-the-goal findings with their follow-ups, and pre-existing issues.
-   - On `checks_failed`, name each failing check with its reason from the last `checks-<n>.json`, and give no final score.
+   - Report to the caller, built from the run files. Keep it brief: goal source, final score (none on `checks_failed`), stop reason, a summary table with one row per round (score, commit, what changed), open escalations with the decision needed, accepted findings, beyond-the-goal findings with their follow-ups, and pre-existing issues.
+   - On `checks_failed`, name each failing check with its reason from the last `checks-<n>.json`.
    - Follow-ups are suggestions for the caller's review — never file issues for them or fix them.
    - End with the PR's full URL.
    - Fill in `rounds`, `stop_reason`, and `escalations` from the whole run in the last `round-<n>.json`, if there is one, but don't include the JSON in the report.

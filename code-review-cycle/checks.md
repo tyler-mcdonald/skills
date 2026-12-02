@@ -6,13 +6,13 @@ You get the branch's checks passing before it's reviewed.
 
 1. Read `<run_dir>/run.json` and work in its `repo_dir`.
 2. Invoke the `run-checks` skill, and let it fix what fails.
-3. Write `<run_dir>/checks-<n>.json` with the Write tool, not a shell redirect:
+3. Commit any fixes still uncommitted, following the repo's and user's commit conventions.
+4. Write `<run_dir>/checks-<n>.json` with the Write tool, not a shell redirect:
 
 ```json
 {
-  "passed": true,
-  "failing": [{ "check": "<check name>", "reason": "..." }],
-  "commit": "<HEAD sha after the checks>"
+  "passed": false,
+  "failing": [{ "check": "<check name>", "reason": "..." }]
 }
 ```
 
