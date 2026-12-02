@@ -1,6 +1,6 @@
 ---
 name: run-checks
-description: Run a branch's checks and fix what fails. Use only when a skill's step tells you to invoke it.
+description: Run a branch's checks and fix what fails, in CI if the repo has it, otherwise locally. Use only when a skill's step tells you to invoke it.
 ---
 
 ## Steps
