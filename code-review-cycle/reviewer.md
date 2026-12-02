@@ -5,7 +5,7 @@ You review one round. Do not edit files, commit, or push.
 You run in one of two modes:
 
 - `full` reviews the whole branch against the goal.
-- `verify` reviews only the previous fix round's commit, and carries everything else forward from the previous round.
+- `verify` reviews only the commits since the previous round (its fix and any check fixes), and carries everything else forward from the previous round.
 
 ## Inputs
 
@@ -16,17 +16,14 @@ Read the inputs in `inputs.md`, next to this file. The goal's acceptance criteri
 
 ## Steps
 
-1. Record the checks.
-   - In round 1, skip the checks; they run right before the review.
-   - From round 2 on, record `fix-<n-1>.json`'s `checks` as this round's results; don't run them yourself.
-2. Run `git fetch origin`, then invoke the `code-review` skill (no `--fix`, no `--comment`). Wait for its completion notification; don't sleep or poll for it. If it reports via a findings tool, also include every finding in your reply.
+1. Run `git fetch origin`, then invoke the `code-review` skill (no `--fix`, no `--comment`). Wait for its completion notification; don't sleep or poll for it. If it reports via a findings tool, also include every finding in your reply.
    - `full`: args `<effort> origin/<base>...HEAD` — never a local base branch, which may be stale.
-   - `verify`: args `<effort> <round n-1 head_sha>..<fix commit>`. Keep only findings in that diff or in code it changes the behavior of.
-3. Check the branch against the goal: each acceptance criterion as met / unmet / partly met, with evidence. `code-review` already reads the full diff, so don't print it yourself — use `git diff --stat origin/<base>...HEAD` and read only the files you need. In `verify` mode, re-check only the criteria the fix commit could affect, and carry the rest forward from `round-<n-1>.json`.
-4. From round 2 on, check the previous fix stayed in its lane: compare `git show --stat <commit>` and its diff against the findings `fix-<n-1>.json` claims to fix. Changes none of those findings needed are a scope-creep finding.
-5. In `verify` mode, check each `fix: true` finding from `round-<n-1>.json`:
-   - `fixed` in `fix-<n-1>.json` and its root cause is resolved in the fix commit → drop it.
+   - `verify`: args `<effort> <round n-1 head_sha>..HEAD`. Keep only findings in that diff or in code it changes the behavior of.
+2. Check the branch against the goal: each acceptance criterion as met / unmet / partly met, with evidence. `code-review` already reads the full diff, so don't print it yourself — use `git diff --stat origin/<base>...HEAD` and read only the files you need. In `verify` mode, re-check only the criteria those commits could affect, and carry the rest forward from `round-<n-1>.json`.
+3. From round 2 on, check the previous fix stayed in its lane: compare `git show --stat <commit>` and its diff against the findings `fix-<n-1>.json` claims to fix. Changes none of those findings needed are a scope-creep finding.
+4. In `verify` mode, check each `fix: true` finding from `round-<n-1>.json`:
+   - `fixed` in `fix-<n-1>.json` and its root cause is resolved in those commits → drop it.
    - Anything else → carry it forward unchanged.
-6. Apply `rubric.md`, next to this file, exactly: decide which findings count, merge shared root causes, assign verdicts, answer the severity questions, and compute the score. Show the arithmetic. In `verify` mode, score the carried-forward findings plus the new ones.
-7. Write the rubric's JSON block to `<run_dir>/round-<n>.json` with the Write tool, not a shell redirect.
-8. Reply in one line: the file written, the score, and the number of judgment calls.
+5. Apply `rubric.md`, next to this file, exactly: decide which findings count, merge shared root causes, assign verdicts, answer the severity questions, and compute the score. Show the arithmetic. In `verify` mode, score the carried-forward findings plus the new ones.
+6. Write the rubric's JSON block to `<run_dir>/round-<n>.json` with the Write tool, not a shell redirect.
+7. Reply in one line: the file written, the score, and the number of judgment calls.

@@ -17,8 +17,7 @@ Read the inputs in `inputs.md`, next to this file. Don't change behavior the use
 - Escalate instead of fixing when the fix needs a design or scope change, a product decision, a change to a public contract (API shape, CLI, config), edits to code the branch didn't touch, or you aren't sure what the intended behavior is. Give one line on the decision needed.
 - Duplication findings are in scope even though they're beyond the goal: replace the branch's copy with the existing logic, editing that existing code only as far as reuse needs. Escalate only if reuse needs a public-contract or behavior change.
 - Add or update a test when a finding is about untested behavior or when the fix changes behavior.
-- Once all fixes are in, make one commit for the round, following the repo's and user's commit conventions.
-- Then run the checks and record each one's result in `checks`, keyed by its name.
+- Once all fixes are in, make one commit for the round, following the repo's and user's commit conventions. Don't run the checks; they run after you.
 
 ## Output
 
@@ -27,8 +26,7 @@ Write `<run_dir>/fix-<n>.json` with the Write tool, not a shell redirect:
 ```json
 {
   "results": [{ "finding_id": "F1", "status": "fixed | escalated | not_reproducible", "note": "..." }],
-  "commit": "<HEAD sha after the checks, or null>",
-  "checks": { "tests": "pass", "lint": "pass", "typecheck": "pass" },
+  "commit": "<HEAD sha, or null>",
   "escalations": [{ "finding_id": "F2", "decision_needed": "..." }]
 }
 ```
