@@ -14,7 +14,7 @@ description: Run a branch's checks and fix what fails, in CI if the repo has it,
    - If the branch has no PR, open one with the `open-pr` skill.
 
 3. Watch CI
-   - Run `gh pr checks <pr> --watch` in the background. If it reports no checks, retry every 30 seconds.
+   - Run `gh pr checks <pr> --watch` in the background, in a shell loop that retries while it reports no checks.
    - If every check passes, stop here.
    - If it isn't done after 5 minutes, see why with `gh pr checks <pr> --json name,state`:
      - Any failed: go to "Fix Failures".
