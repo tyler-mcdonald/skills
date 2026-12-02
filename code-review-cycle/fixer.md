@@ -18,7 +18,7 @@ Read the inputs in `inputs.md`, next to this file. Don't change behavior the use
 - Duplication findings are in scope even though they're beyond the goal: replace the branch's copy with the existing logic, editing that existing code only as far as reuse needs. Escalate only if reuse needs a public-contract or behavior change.
 - Add or update a test when a finding is about untested behavior or when the fix changes behavior.
 - Once all fixes are in, make one commit for the round, following the repo's and user's commit conventions.
-- Then run the checks; in a repo with CI, this pushes the round and waits for CI. Record each check's result in `checks`, keyed by its name, using CI's results when the checks ran in CI.
+- Then run the checks and record each one's result in `checks`, keyed by its name.
 
 ## Output
 
