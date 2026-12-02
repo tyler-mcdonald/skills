@@ -39,7 +39,7 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
 4. Verify and Push
    - If you applied none, go to "Report Results".
    - Commit.
-   - Invoke `run-checks`; in a repo with CI, it pushes and waits for CI.
+   - Invoke `run-checks`.
    - `git push -u origin HEAD` (never force-push).
 
 5. Report Results
