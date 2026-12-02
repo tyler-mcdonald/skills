@@ -8,6 +8,7 @@ Checks only report. You decide on every finding and make the changes.
 ## Checks
 
 - `review-clean-code`
+- `review-code-organization`
 - `review-component-state`
 - `review-duplication`
 
