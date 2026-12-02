@@ -25,6 +25,7 @@ SET_STATUS_TIMEOUT_SECONDS = 120
 
 
 def gh(*args):
+    """Stdout of a gh command; raises if it fails or hangs."""
     return subprocess.run(
         ["gh", *args],
         check=True,
@@ -35,6 +36,7 @@ def gh(*args):
 
 
 def repo_root():
+    """Top level of the git checkout the script is run from."""
     out = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         check=True,
@@ -71,12 +73,14 @@ def find_box(comments, bot):
 
 
 def fetch_comments(pr, repo):
+    """All of the PR's conversation comments, excluding inline review comments."""
     path = f"repos/{repo}/issues/{pr}/comments"
     out = gh("api", "--paginate", path, "--jq", ".[]")
     return [json.loads(line) for line in out.splitlines() if line]
 
 
 def fetch_comment(repo, comment_id):
+    """Current state of one PR conversation comment."""
     return json.loads(gh("api", f"repos/{repo}/issues/comments/{comment_id}"))
 
 
@@ -122,10 +126,12 @@ def trigger(pr, repo, bot):
 
 
 def review_done(repo, comment_id, bot):
+    """Whether the ticked comment now holds the bot's done marker."""
     return bot["done"] in fetch_comment(repo, comment_id)["body"]
 
 
 def set_in_review(issue_url):
+    """Set the issue to In review, keeping stdout free for the script's result."""
     result = subprocess.run(
         [sys.executable, str(SET_ISSUE_STATUS), issue_url, "In review"],
         check=True,
@@ -140,6 +146,7 @@ def set_in_review(issue_url):
 
 
 def bot_review(pr, issue_url, repo, root):
+    """Trigger the bot, mark the PR and issue for review, and wait for the result."""
     bot = pick_bot(root)
     if bot is None:
         gh("pr", "ready", pr, "-R", repo)
@@ -157,6 +164,7 @@ def bot_review(pr, issue_url, repo, root):
 
 
 def main(argv):
+    """Print the review result, or exit with the failed command's error."""
     if len(argv) != 4:
         sys.exit("usage: bot_review.py <pr> <issue url> <owner>/<repo>")
     try:

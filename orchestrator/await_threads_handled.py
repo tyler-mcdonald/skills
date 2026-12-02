@@ -9,6 +9,7 @@ TIMEOUT_SECONDS = 35 * 60
 
 
 def await_threads_handled(pr, bot, repo):
+    """Wait until no bot thread is unhandled; "done" or "timeout"."""
     done = poll(
         lambda: not unhandled_bot_threads(fetch_threads(pr, repo), bot),
         TIMEOUT_SECONDS,
