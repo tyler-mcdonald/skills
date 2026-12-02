@@ -22,7 +22,7 @@ Read the inputs in `inputs.md`, next to this file. The goal's acceptance criteri
 2. Check the branch against the goal: each acceptance criterion as met / unmet / partly met, with evidence. `code-review` already reads the full diff, so don't print it yourself — use `git diff --stat origin/<base>...HEAD` and read only the files you need. In `verify` mode, re-check only the criteria those commits could affect, and carry the rest forward from `round-<n-1>.json`.
 3. From round 2 on, check the previous fix stayed in its lane: compare `git show --stat <commit>` and its diff against the findings `fix-<n-1>.json` claims to fix. Changes none of those findings needed are a scope-creep finding.
 4. In `verify` mode, check each `fix: true` finding from `round-<n-1>.json`:
-   - `fixed` in `fix-<n-1>.json` and its root cause is resolved in those commits → drop it.
+   - Its root cause is resolved in those commits, whatever its status in `fix-<n-1>.json` → drop it.
    - Anything else → carry it forward unchanged.
 5. Apply `rubric.md`, next to this file, exactly: decide which findings count, merge shared root causes, assign verdicts, answer the severity questions, and compute the score. Show the arithmetic. In `verify` mode, score the carried-forward findings plus the new ones.
 6. Write the rubric's JSON block to `<run_dir>/round-<n>.json` with the Write tool, not a shell redirect.
