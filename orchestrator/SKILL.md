@@ -78,7 +78,7 @@ If it exits non-zero or prints anything other than a JSON array, the check faile
 <skill dir>/bot_review.py <pr> <issue url> <owner>/<repo>
 ```
 
-Picks the review bot from the `BOTS` table in the script by its config in the repo root, ticks the "Trigger review" box in the bot's comment, marks the PR ready, and sets the issue to In review. With no matching bot it still marks the PR ready and sets In review, and prints `none`. Otherwise it prints `<bot login> done` once the ticked comment holds the bot's done marker, or `<bot login> timeout` after 15 minutes. Exits non-zero if no box appears within 2 minutes or the first check of a wait fails; later failed checks are retried. It can outlast a foreground Bash call, so always run it with `run_in_background`.
+Triggers the repo's review bot, marks the PR ready, sets the issue to In review, and waits for the review. Prints `<bot login> done`, `<bot login> timeout`, or `none` if the repo has no review bot.
 
 ## Spawn messages
 
