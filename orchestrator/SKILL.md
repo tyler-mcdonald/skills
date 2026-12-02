@@ -49,12 +49,8 @@ model: sonnet
 6. Bot review
    1. `git push` (never force-push).
    2. Invoke `run-checks`.
-   3. Invoke `trigger-bot-review` with the PR number.
-   4. `gh pr ready <pr>`.
-   5. Invoke `set-issue-status` with the issue URL and `In review`.
-   6. If `trigger-bot-review` replied `none`, go to Report.
-   7. Read the triggered bot's row in `trigger-bot-review/review-bots.md`. If its "Done when" is `Unknown`, stop here.
-   8. Run the bot wait in the background and wait for it to exit. If it prints anything other than `done`, stop here.
+   3. Run the bot review in the background and wait for it to exit.
+   4. If it prints `none`, go to Report. If it prints `<bot login> done`, continue with that login. Otherwise stop here.
 
 7. Handle bot review
 
@@ -72,17 +68,17 @@ model: sonnet
 <skill dir>/unhandled_bot_threads.py <pr> "<bot login>" <owner>/<repo>
 ```
 
-`<skill dir>` is this skill's base directory. Prints a JSON array of the unresolved review threads the bot opened that have no reply from Claude; `[]` means there are none. `<bot login>` is the login `trigger-bot-review` replied with.
+`<skill dir>` is this skill's base directory. Prints a JSON array of the unresolved review threads the bot opened that have no reply from Claude; `[]` means there are none. `<bot login>` is the login the bot review printed.
 
 If it exits non-zero or prints anything other than a JSON array, the check failed, which is not an empty result: stop there.
 
-## Bot wait
+## Bot review
 
 ```sh
-<skill dir>/await_bot_review.py <pr> "<bot login>" "<trigger comment>" "<done text>" <owner>/<repo>
+<skill dir>/bot_review.py <pr> <issue url> <owner>/<repo>
 ```
 
-Takes the trigger comment and the backticked text in "Done when" from the bot's row in `trigger-bot-review/review-bots.md`. Checks the PR's comments once a minute for up to 15 minutes, and prints `done` once a comment the bot posted or edited after the latest trigger comment contains the done text, or `timeout` if none does. Exits non-zero if the first check fails, since a wrong PR, repo, or gh auth won't fix itself; later failed checks are retried. It can outlast a foreground Bash call, so always run it with `run_in_background`.
+Triggers the repo's review bot, marks the PR ready, sets the issue to In review, and waits for the review. Prints `<bot login> done`, `<bot login> timeout`, or `none` if the repo has no review bot.
 
 ## Spawn messages
 
