@@ -67,11 +67,11 @@ You also never summarize, reword, or add to anything that passes between agents.
    1. Spawn a separate fresh Opus subagent with the fixer message, passing the ids of `fix: true` findings that aren't escalated.
    2. When it returns, read `fix-<n>.json`.
    3. If its `commit` is null, the code didn't change, so stop without another review: `needs_decision` if it escalated anything, otherwise `no_changes`.
-   4. Otherwise go back to step 2.
+   4. Otherwise go back to "Checks".
 
 6. Report
-   - On `checks_failed`, name each failing check with its reason from the last `checks-<n>.json`, and give no final score.
    - Report to the caller, built from the run files. Keep it brief: goal source, final score, stop reason, a summary table with one row per round (score, commit, what changed), open escalations with the decision needed, accepted findings, beyond-the-goal findings with their follow-ups, and pre-existing issues.
+   - On `checks_failed`, name each failing check with its reason from the last `checks-<n>.json`, and give no final score.
    - Follow-ups are suggestions for the caller's review — never file issues for them or fix them.
    - End with the PR's full URL.
    - Fill in `rounds`, `stop_reason`, and `escalations` from the whole run in the last `round-<n>.json`, if there is one, but don't include the JSON in the report.

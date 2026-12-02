@@ -12,6 +12,7 @@ USAGE_KEYS = (
 ROLES = (
     ("code-review-cycle/reviewer.md", "reviewer"),
     ("code-review-cycle/fixer.md", "fixer"),
+    ("code-review-cycle/checks.md", "checks"),
     ("Invoke `refine-diff`", "refine"),
     ("You're a staff engineer with deep expertise", "library reviewer"),
     ("Implement ", "dev"),
