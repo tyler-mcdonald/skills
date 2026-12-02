@@ -17,6 +17,5 @@ description: Review a diff for modular, maintainable, extensible code organizati
 > - New code lives in the feature or layer that owns it.
 > - No reaching into another module's internals, and no circular dependencies.
 > - A file this diff makes noticeably harder to follow gets split.
-> - No abstractions for needs that don't exist yet.
 >
 > Don't edit files. For each finding, reply with the file and line, what to change, and the rule it breaks. If there's nothing to change, reply "none".
