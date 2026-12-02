@@ -45,6 +45,7 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 - Reads the code and systems the plan touches.
 - Raises questions about the plan's assumptions and gaps that would change the requirements or need the user's decision.
 - Asks whether there's a simpler way to meet the goal.
+- Asks whether restructuring existing code first would make the change simpler or easier to maintain.
 - Flags hard-to-reverse choices (such as data model, public APIs, new dependencies) and departures from the repo's existing patterns.
 - Flags anything beyond the goal, and parts that could ship as their own issue.
 - Answers what the code or docs can answer itself, and raises only decisions and what it couldn't answer.
