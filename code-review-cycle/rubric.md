@@ -14,7 +14,7 @@ Score 1–5. 5 means ready to merge.
 - **Scope creep is a finding.** Code the diff adds that no acceptance criterion needs is one **Minor**, and its fix is to remove that code. Don't score edge cases inside that code separately — they go away with it.
 - **Pre-existing.** Issues in code the branch didn't change, and that it doesn't make worse.
 - **One root cause, one finding.** Merge findings that share a cause; list each symptom under it. The merged finding takes the most severe symptom's severity.
-- **Nits.** Style, naming preference.
+- **Nits.** Small improvements to how the code is written or organized.
 - **Duplication.** Code the branch adds that duplicates logic, a rule, or a query already elsewhere, or rebuilds something a dependency already provides. It's a Nit unless it has a behavioral effect.
 - **Accepted.** A finding whose root cause matches a user decision; give the decision's reason. If the finding shows something the decision didn't cover, score that part as a new finding.
 - **Goal gaps.** Each acceptance criterion from the goal that the branch doesn't meet is a finding: unmet → **Major**, partly met → **Minor**. Skip the severity questions for these. Judge each criterion by the outcome it states, not the strictest reading of its wording. Items the goal lists as nice-to-have or out of scope aren't graded.
@@ -69,6 +69,7 @@ This table is the only policy for what gets reported, scored, and fixed. Use the
 | Pre-existing | `pre_existing` | no | `false` |
 | Blocker, Major, or Minor within the goal | `findings` | yes | `true` |
 | Any other duplication | `findings` | no | `true` |
+| Nit in the diff that's valid and worth making | `findings` | no | `true` |
 | Any other Nit | `findings` | no | `false` |
 | Anything else beyond the goal | `beyond_goal` | no | `false` |
 
