@@ -115,4 +115,4 @@ End the report with:
 }
 ```
 
-The coordinator fills `rounds` (`{ "round", "score", "commit" }`), `stop_reason`, and `escalations` (`{ "finding_id", "decision_needed" }`).
+The coordinator fills `rounds` (`{ "round", "score", "commit" }`), `stop_reason`, and `escalations` (copied from the `fix-<n>.json` files).
