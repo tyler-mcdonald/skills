@@ -19,7 +19,7 @@ You also never summarize, reword, or add to anything that passes between agents.
 |---|---|---|
 | `run.json` | coordinator | `{ "repo_dir", "target", "base", "pr", "effort", "goal_source" }` |
 | `round-<n>.json` | reviewer | The rubric's JSON block for round `n`. |
-| `fix-<n>.json` | fixer | `{ "results": [{ "finding_id", "status", "note" }], "commit", "checks", "escalations": [{ "finding_id", "decision_needed" }] }` |
+| `fix-<n>.json` | fixer | The JSON block in `fixer.md` for round `n`. |
 
 ## Steps
 
@@ -51,7 +51,7 @@ You also never summarize, reword, or add to anything that passes between agents.
 
    1. Score is 5 and every `fix: true` finding is escalated (or there are none) → stop: `score_5`.
    2. This was round 3 → stop: `max_rounds`.
-   3. Every `fix: true` finding matches, by root cause, an escalation in an earlier `fix-<n>.json` → stop: `needs_decision`. The caller rules on them, each ruling goes into the goal's body as step 1 describes, then the cycle re-runs.
+   3. Every `fix: true` finding matches, by root cause, an escalation in an earlier `fix-<n>.json` → stop: `needs_decision`. The caller rules on them, each ruling goes into the goal's body as "Set up the run" describes, then the cycle re-runs.
 
    The loop always ends on a review of the latest code, so the final score reflects the last fix.
 
@@ -59,7 +59,7 @@ You also never summarize, reword, or add to anything that passes between agents.
    1. Spawn a separate fresh Opus subagent with the fixer message, passing the ids of `fix: true` findings that aren't escalated.
    2. When it returns, read `fix-<n>.json`.
    3. If its `commit` is null, the code didn't change, so stop without another review: `needs_decision` if it escalated anything, otherwise `no_changes`.
-   4. Otherwise go back to step 2.
+   4. Otherwise go back to "Review round".
 
 5. Report
    - Report to the caller, built from the run files. Keep it brief: goal source, final score, stop reason, a summary table with one row per round (score, commit, what changed), open escalations with the decision needed, accepted findings, beyond-the-goal findings with their follow-ups, and pre-existing issues.
