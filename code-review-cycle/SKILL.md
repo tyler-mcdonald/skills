@@ -49,7 +49,7 @@ You also never summarize, reword, or add to anything that passes between agents.
 
    Check these in order:
 
-   1. Score is 5 and every `fix: true` finding is escalated (or there are none) → stop: `score_5`. A 5 with unescalated duplication goes on to a fix round, so duplication is fixed in the first fix round and that fix is reviewed.
+   1. Score is 5 and every `fix: true` finding is escalated (or there are none) → stop: `score_5`.
    2. This was round 3 → stop: `max_rounds`.
    3. Every `fix: true` finding matches, by root cause, an escalation in an earlier `fix-<n>.json` → stop: `needs_decision`. The caller rules on them, each ruling goes into the goal's body as step 1 describes, then the cycle re-runs.
 
