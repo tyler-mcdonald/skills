@@ -14,42 +14,26 @@ Score 1–5. 5 means ready to merge.
 - **Scope creep is a finding.** Code the diff adds that no acceptance criterion needs is one **Minor**, and its fix is to remove that code. Don't score edge cases inside that code separately — they go away with it.
 - **Pre-existing.** Issues in code the branch didn't change, and that it doesn't make worse.
 - **One root cause, one finding.** Merge findings that share a cause; list each symptom under it. The merged finding takes the most severe symptom's severity.
-- **Nits.** Small improvements to how the code is written or organized.
 - **Duplication.** Code the branch adds that duplicates logic, a rule, or a query already elsewhere, or rebuilds something a dependency already provides. It's a Nit unless it has a behavioral effect.
 - **Accepted.** A finding whose root cause matches a user decision; give the decision's reason. If the finding shows something the decision didn't cover, score that part as a new finding.
-- **Goal gaps.** Each acceptance criterion from the goal that the branch doesn't meet is a finding: unmet → **Major**, partly met → **Minor**. Skip the severity questions for these. Judge each criterion by the outcome it states, not the strictest reading of its wording. Items the goal lists as nice-to-have or out of scope aren't graded.
+- **Goal gaps.** Each acceptance criterion from the goal that the branch doesn't meet is a finding: unmet → **Major**, partly met → **Minor**. Judge each criterion by the outcome it states, not the strictest reading of its wording. Items the goal lists as nice-to-have or out of scope aren't graded.
 
-## 2. Verdict
+## 2. Severity
 
-- **CONFIRMED** — the mechanism was reproduced (you ran it) or is provable from the repo's code and its dependencies' documented behavior. A finding can be CONFIRMED even if it only triggers under specific tooling; that's handled by *When*.
-- **PLAUSIBLE** — the mechanism itself is unverified: it relies on assumed behavior you didn't check.
-
-PLAUSIBLE findings count one severity lower.
-
-## 3. Severity
-
-Answer three questions per finding:
-
-| Question | Answers |
-|---|---|
-| **How** does it fail? | `silent` — wrong data, security hole, data loss · `loud` — crash, error, failed build/boot · `friction` — misleading message or docs, extra manual step |
-| **Where** does it fail? | `prod` · `ci` — CI or deploy pipeline · `dev` — local development only |
-| **When** does it fail? | `default` — normal usage, default config · `conditional` — specific input, tooling, or config · `contrived` — unrealistic setup |
+- **Blocker.** A security hole or data loss in production, or production breaks or shows wrong data in normal use.
+- **Major.** Production breaks or shows wrong data only in specific cases, or CI, deploys, or local development break in normal use.
+- **Minor.** Someone will realistically hit it, but the impact is small: a misleading message or doc, an extra manual step, or CI, deploys, or local development breaking only in specific cases.
+- **Nit.** A small improvement to how the code is written or organized, or a problem no one would realistically hit.
 
 Then:
 
-- `friction` → **Minor** (Nit if `contrived`).
-- `silent` or `loud` → start at **Blocker**, drop one level for `ci` or `dev`, one for `conditional`, two for `contrived`. Never below **Minor**, except `contrived` may reach **Nit**.
-- **Override:** a security hole or data loss/corruption in `prod` that isn't `contrived` is always a **Blocker**.
+- If you haven't confirmed the problem by running it, or from the code or its dependencies' docs, rate it one level lower.
+- A failure the goal asks for is **Minor** if it's documented and its error names the fix.
+- A changed behavior with no test is **Major** if it could cause wrong data, data loss, or a security hole in production, otherwise **Minor**. Style-only changes (colors, spacing, CSS) don't need tests.
 
-Special cases:
+## 3. Score
 
-- **Intended fail-fast.** A failure that is the goal's stated purpose, is documented, and has an error naming the fix is `friction`.
-- **Untested behavior.** A changed behavior with no test is **Major** if it could fail `silent` in `prod`; otherwise **Minor**. Style-only changes (colors, spacing, CSS) aren't untested behavior; they get visual QA, not tests.
-
-Levels, high to low: Blocker → Major → Minor → Nit.
-
-## 4. Score
+Count only findings that "Reporting and fixing" marks as scored.
 
 1. `score = 5 − Majors − (1 if any Minors else 0)`
 2. Blockers: 1 → score is 2; 2 or more → score is 1.
@@ -58,7 +42,7 @@ Levels, high to low: Blocker → Major → Minor → Nit.
 
 The score has roughly ±1 run-to-run variance because the review doesn't find identical issues every time. Always compare scores taken at the same effort level.
 
-## 5. Reporting and fixing
+## 4. Reporting and fixing
 
 This table is the only policy for what gets reported, scored, and fixed. Use the first row that matches, and set `"fix"` on every finding:
 
@@ -75,7 +59,7 @@ This table is the only policy for what gets reported, scored, and fixed. Use the
 
 Fixing never changes a finding's severity or the score.
 
-## 6. JSON block
+## 5. JSON block
 
 End the report with:
 
@@ -98,10 +82,6 @@ End the report with:
       "summary": "...",
       "root_cause": "...",
       "symptoms": ["..."],
-      "verdict": "CONFIRMED",
-      "how": "loud",
-      "where": "dev",
-      "when": "default",
       "severity": "minor",
       "fix": true,
       "judgment_call": null

@@ -27,6 +27,6 @@ Read the inputs in `inputs.md`, next to this file. The goal's acceptance criteri
 5. In `verify` mode, check each `fix: true` finding from `round-<n-1>.json`:
    - `fixed` in `fix-<n-1>.json` and its root cause is resolved in the fix commit → drop it.
    - Anything else → carry it forward unchanged.
-6. Apply `rubric.md`, next to this file, exactly: sort findings by kind, merge shared root causes, assign verdicts, answer the severity questions, and compute the score. Show the arithmetic. In `verify` mode, score the carried-forward findings plus the new ones.
+6. Apply `rubric.md`, next to this file, exactly: sort findings by kind, merge shared root causes, rate severity, and compute the score. Show the arithmetic. In `verify` mode, score the carried-forward findings plus the new ones.
 7. Write the rubric's JSON block to `<run_dir>/round-<n>.json` with the Write tool, not a shell redirect.
 8. Reply in one line: the file written, the score, and the number of judgment calls.
