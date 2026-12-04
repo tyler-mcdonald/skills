@@ -65,7 +65,6 @@ You also never summarize, reword, or add to anything that passes between agents.
    - Report to the caller, built from the run files. Keep it brief: goal source, final score, stop reason, a summary table with one row per round (score, commit, what changed), open escalations with the decision needed, accepted findings, beyond-the-goal findings with their follow-ups, and pre-existing issues.
    - Follow-ups are suggestions for the caller's review — never file issues for them or fix them.
    - End with the PR's full URL.
-   - Fill in `rounds`, `stop_reason`, and `escalations` from the whole run in the last `round-<n>.json`, but don't include the JSON in the report.
 
 ## Spawn messages
 
