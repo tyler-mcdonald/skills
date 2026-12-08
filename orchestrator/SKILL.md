@@ -63,4 +63,4 @@ Finish:
 
 Dev:
 
-> Implement `<issue url>`. Read the issue and its comments (`gh issue view <url> --json title,body,comments`), plus any linked or parent issues — together with any docs they link, they are the plan. Work in `<worktree path>`. Never force-push; to pick up changes from the base branch, merge it instead of rebasing. Commit preparatory refactors as separate commits before the feature commits. When all the code is written, commit, `git push -u origin <branch>`, and open the PR as a draft against `<base branch>` with the `open-pr` skill, linked to the issue, then invoke `run-checks`. Reply with the PR URL.
+> Invoke `implement-change` for `<issue url>` with base branch `<base branch>`, opening the PR as a draft. Work in `<worktree path>`. Reply with the PR URL.
