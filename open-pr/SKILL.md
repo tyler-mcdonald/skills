@@ -9,7 +9,7 @@ description: Open a pull request. Use whenever opening a PR.
 
 ## PR body
 
-- The body is one sentence, two at most: why it changes, then what changes. No headings, lists, or test plan unless the user explicitly asks.
+- The body is one sentence, two at most: what the PR does and why, starting with a present-tense verb (e.g. "Adds…", "Lets callers…"). Describe the new behavior, not what was wrong before; a fix or revert names the bug it addresses. No headings, lists, or test plan unless the user explicitly asks.
 - Omit how it works, what stays the same, edge cases, housekeeping like updated references or docs, and file, function, command, tool, model, or library names unless the change is about them.
 - If the PR resolves an issue, end the body with `Closes #<issue number>` on its own line.
 
