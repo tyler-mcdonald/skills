@@ -30,11 +30,6 @@ If none match, ask which repo. Work from that repo's local checkout.
    - Invoke `setup-worktree` with a short title for the change.
    - Stay in that worktree for every step.
 
-2. Change
-   - Make the change.
-
-3. Ship
-   - Commit and `git push -u origin HEAD`.
-   - Open the PR with the `open-pr` skill.
-   - Invoke `run-checks`.
+2. Implement
+   - Invoke `implement-change` with the request, against the default branch.
    - Return the PR URL.

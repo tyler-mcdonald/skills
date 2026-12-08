@@ -13,7 +13,7 @@ ROLES = (
     ("code-review-cycle/reviewer.md", "reviewer"),
     ("code-review-cycle/fixer.md", "fixer"),
     ("You're a staff engineer with deep expertise", "library reviewer"),
-    ("Implement ", "dev"),
+    ("Invoke `implement-change`", "dev"),
     ("Review target:", "/code-review"),
     ("Fix these QA findings", "QA fixer"),
 )
