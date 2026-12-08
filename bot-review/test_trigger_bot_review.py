@@ -122,6 +122,40 @@ class PollTest(unittest.TestCase):
         self.assertTrue(self.run_polls(check)[0])
 
 
+class MarkReadyTest(unittest.TestCase):
+    def run_ready(self, error=None):
+        calls = []
+
+        def gh(*args):
+            calls.append(args)
+            if args[0] == "pr" and error:
+                raise error
+            return ""
+
+        with mock.patch.object(rb, "gh", side_effect=gh):
+            rb.mark_ready("7", "o/r")
+        return calls
+
+    def test_ready(self):
+        self.assertEqual(self.run_ready(), [("pr", "ready", "7", "-R", "o/r")])
+
+    def test_cloud_fallback(self):
+        error = subprocess.CalledProcessError(
+            1,
+            "gh",
+            stderr="HTTP 403: GitHub GraphQL is not available from Claude Code sessions",
+        )
+        self.assertEqual(
+            self.run_ready(error)[-1],
+            ("api", "-X", "POST", "repos/o/r/pulls/7/ccr/ready_for_review"),
+        )
+
+    def test_other_error_raises(self):
+        error = subprocess.CalledProcessError(1, "gh", stderr="HTTP 404")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_ready(error)
+
+
 class BotReviewTest(unittest.TestCase):
     def run_review(self, has_config=True, comments=None, review_bodies=None):
         calls = []

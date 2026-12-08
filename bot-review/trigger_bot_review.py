@@ -20,6 +20,7 @@ BOX_POLL_SECONDS = 10
 REVIEW_TIMEOUT_SECONDS = 15 * 60
 REVIEW_POLL_SECONDS = 60
 GH_TIMEOUT_SECONDS = 30
+GRAPHQL_BLOCKED = "GraphQL is not available"
 
 
 def gh(*args):
@@ -128,14 +129,24 @@ def review_done(repo, comment_id, bot):
     return bot["done"] in fetch_comment(repo, comment_id)["body"]
 
 
+def mark_ready(pr, repo):
+    """Mark the PR ready, using the cloud route where GraphQL is blocked."""
+    try:
+        gh("pr", "ready", pr, "-R", repo)
+    except subprocess.CalledProcessError as error:
+        if GRAPHQL_BLOCKED not in (error.stderr or ""):
+            raise
+        gh("api", "-X", "POST", f"repos/{repo}/pulls/{pr}/ccr/ready_for_review")
+
+
 def trigger_bot_review(pr, repo, root):
     """Trigger the bot, mark the PR ready for review, and wait for the result."""
     bot = pick_bot(root)
     if bot is None:
-        gh("pr", "ready", pr, "-R", repo)
+        mark_ready(pr, repo)
         return "none"
     comment_id = trigger(pr, repo, bot)
-    gh("pr", "ready", pr, "-R", repo)
+    mark_ready(pr, repo)
     done = poll(
         lambda: review_done(repo, comment_id, bot),
         REVIEW_TIMEOUT_SECONDS,
