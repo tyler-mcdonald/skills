@@ -9,6 +9,7 @@ The goal is to let the human who gives the final review read the prep work first
 
 1. Pick splits
    - On the PR's branch, read `git diff $(git merge-base origin/<base branch> HEAD)...HEAD`.
+   - Start from the PR's leading `refactor:` commits, if it has any.
    - Pick pieces that change no behavior or are unrelated to the PR's goal, and can stand alone using only lines from the base or the PR.
    - If none is worth splitting, stop and say so.
 

@@ -9,7 +9,7 @@ description: Implement an issue or requested change in the current worktree and 
    - For an issue, read it, its comments, and any linked or parent issues and docs. Together they are the plan.
 
 2. Make the Change
-   - Commit preparatory refactors as separate commits before the feature commits.
+   - Commit preparatory refactors as separate `refactor:` commits before the feature commits.
    - Never force-push. To pick up changes from the base branch, invoke `sync-branch`.
 
 3. Open the PR
