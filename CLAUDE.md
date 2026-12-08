@@ -1,1 +1,0 @@
-- `open-pr` leaves PRs ready for review, even when the caller asks for a draft.

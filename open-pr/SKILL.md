@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: Open a branch's pull request, or update the one it already has, and mark it ready for review unless the caller asks for a draft. Use whenever opening a PR.
+description: Open or update a branch's pull request. Use whenever opening a PR.
 ---
 
 - After this skill's rules, apply any PR conventions in the repo's CLAUDE.md (e.g. allowed scopes). They take precedence where they're more specific.
