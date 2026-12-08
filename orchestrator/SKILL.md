@@ -12,7 +12,7 @@ model: sonnet
    - Stay in that worktree for every step.
 
 2. Implement
-   1. Spawn an Opus dev subagent with the dev message.
+   1. Spawn an Opus dev subagent with: "Invoke `implement-change` for `<issue url>` with base branch `<base branch>`, opening the PR as a draft. Work in `<worktree path>`. Reply with the PR URL."
    2. Wait for the PR URL.
 
 3. QA
@@ -60,7 +60,3 @@ model: sonnet
 Finish:
 
 > Read `<skill dir>/SKILL.md` and run its Finish steps for PR `<pr>` on `<issue url>`, base branch `<base branch>`. Work in `<worktree path>`. Reply with the Report.
-
-Dev:
-
-> Invoke `implement-change` for `<issue url>` with base branch `<base branch>`, opening the PR as a draft. Work in `<worktree path>`. Reply with the PR URL.
