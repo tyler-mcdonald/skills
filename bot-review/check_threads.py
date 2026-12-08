@@ -13,7 +13,7 @@ def fetch_threads(pr, repo):
     return json.loads(result.stdout)
 
 
-def unhandled_bot_threads(threads, bot):
+def unhandled_threads(threads, bot):
     return [
         {"path": thread["path"], "line": thread["line"]}
         for thread in threads
@@ -27,5 +27,5 @@ if __name__ == "__main__":
     pr = sys.argv[1]
     bot = sys.argv[2].removesuffix("[bot]")
     repo = sys.argv[3] if len(sys.argv) > 3 else ""
-    json.dump(unhandled_bot_threads(fetch_threads(pr, repo), bot), sys.stdout)
+    json.dump(unhandled_threads(fetch_threads(pr, repo), bot), sys.stdout)
     print()

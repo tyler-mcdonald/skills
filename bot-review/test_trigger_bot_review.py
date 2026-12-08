@@ -6,12 +6,12 @@ from pathlib import Path
 from unittest import mock
 
 spec = importlib.util.spec_from_file_location(
-    "bot_review", Path(__file__).with_name("bot_review.py")
+    "trigger_bot_review", Path(__file__).with_name("trigger_bot_review.py")
 )
-br = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(br)
+rb = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rb)
 
-BOT = br.BOTS[0]
+BOT = rb.BOTS[0]
 BOX = '> - [ ] <!-- {"checkboxId":"e9bb"} --> Trigger review'
 AUTOFIX = '- [ ] <!-- {"checkboxId":"2708"} --> <strong>Autofix</strong> · Keep fixing'
 
@@ -24,30 +24,30 @@ class TickTest(unittest.TestCase):
     def test_ticks_only_the_trigger_box(self):
         body = f"Review skipped\n\n{BOX}\n\n{AUTOFIX}\n"
         self.assertEqual(
-            br.tick(body, "Trigger review"),
+            rb.tick(body, "Trigger review"),
             body.replace("> - [ ] <!--", "> - [x] <!--"),
         )
 
     def test_crlf_body(self):
         body = f"Review skipped\r\n{BOX}\r\n{AUTOFIX}\r\n"
         self.assertEqual(
-            br.tick(body, "Trigger review"),
+            rb.tick(body, "Trigger review"),
             body.replace("> - [ ] <!--", "> - [x] <!--"),
         )
 
     def test_box_without_marker(self):
         self.assertEqual(
-            br.tick("- [ ] Trigger review", "Trigger review"), "- [x] Trigger review"
+            rb.tick("- [ ] Trigger review", "Trigger review"), "- [x] Trigger review"
         )
 
     def test_ticked_box(self):
-        self.assertIsNone(br.tick(BOX.replace("[ ]", "[x]"), "Trigger review"))
+        self.assertIsNone(rb.tick(BOX.replace("[ ]", "[x]"), "Trigger review"))
 
     def test_label_must_end_the_line(self):
-        self.assertIsNone(br.tick("- [ ] Trigger review later", "Trigger review"))
+        self.assertIsNone(rb.tick("- [ ] Trigger review later", "Trigger review"))
 
     def test_no_box(self):
-        self.assertIsNone(br.tick("Review finished", "Trigger review"))
+        self.assertIsNone(rb.tick("Review finished", "Trigger review"))
 
 
 class FindBoxTest(unittest.TestCase):
@@ -57,25 +57,25 @@ class FindBoxTest(unittest.TestCase):
             comment(BOX, login="someone", comment_id=2),
             comment(BOX, comment_id=3),
         ]
-        self.assertEqual(br.find_box(comments, BOT), (3, BOX.replace("[ ]", "[x]")))
+        self.assertEqual(rb.find_box(comments, BOT), (3, BOX.replace("[ ]", "[x]")))
 
     def test_no_box(self):
-        self.assertIsNone(br.find_box([comment("summary")], BOT))
+        self.assertIsNone(rb.find_box([comment("summary")], BOT))
 
 
 class PickBotTest(unittest.TestCase):
     def test_config_present(self):
         with tempfile.TemporaryDirectory() as root:
             (Path(root) / BOT["config"]).touch()
-            self.assertIs(br.pick_bot(Path(root)), BOT)
+            self.assertIs(rb.pick_bot(Path(root)), BOT)
 
     def test_no_config(self):
         with tempfile.TemporaryDirectory() as root:
-            self.assertIsNone(br.pick_bot(Path(root)))
+            self.assertIsNone(rb.pick_bot(Path(root)))
 
 
 class PollTest(unittest.TestCase):
-    def run_polls(self, responses, timeout=br.REVIEW_TIMEOUT_SECONDS):
+    def run_polls(self, responses, timeout=rb.REVIEW_TIMEOUT_SECONDS):
         self.clock = clock = [0.0]
         check = mock.Mock(side_effect=responses)
 
@@ -83,11 +83,11 @@ class PollTest(unittest.TestCase):
             clock[0] += seconds
 
         with (
-            mock.patch.object(br.time, "sleep", side_effect=sleep),
-            mock.patch.object(br.time, "monotonic", side_effect=lambda: clock[0]),
+            mock.patch.object(rb.time, "sleep", side_effect=sleep),
+            mock.patch.object(rb.time, "monotonic", side_effect=lambda: clock[0]),
             mock.patch("sys.stderr"),
         ):
-            result = br.poll(check, timeout, br.REVIEW_POLL_SECONDS)
+            result = rb.poll(check, timeout, rb.REVIEW_POLL_SECONDS)
         return result, check.call_count
 
     def test_failed_check_retries_next_poll(self):
@@ -95,7 +95,7 @@ class PollTest(unittest.TestCase):
         self.assertEqual(self.run_polls([False, error, True]), (True, 3))
 
     def test_hung_check_retries_next_poll(self):
-        error = subprocess.TimeoutExpired("gh", br.GH_TIMEOUT_SECONDS)
+        error = subprocess.TimeoutExpired("gh", rb.GH_TIMEOUT_SECONDS)
         self.assertEqual(self.run_polls([False, error, True]), (True, 3))
 
     def test_bad_json_retries_next_poll(self):
@@ -111,13 +111,13 @@ class PollTest(unittest.TestCase):
     def test_timeout(self):
         result, calls = self.run_polls(lambda: False)
         self.assertIsNone(result)
-        self.assertEqual(calls, br.REVIEW_TIMEOUT_SECONDS // br.REVIEW_POLL_SECONDS + 1)
+        self.assertEqual(calls, rb.REVIEW_TIMEOUT_SECONDS // rb.REVIEW_POLL_SECONDS + 1)
 
     def test_final_poll_at_deadline_after_slow_checks(self):
         def check():
             started = self.clock[0]
             self.clock[0] += 45
-            return started >= br.REVIEW_TIMEOUT_SECONDS
+            return started >= rb.REVIEW_TIMEOUT_SECONDS
 
         self.assertTrue(self.run_polls(check)[0])
 
@@ -131,7 +131,7 @@ class BotReviewTest(unittest.TestCase):
         def gh(*args):
             if args[:2] == ("api", "--paginate"):
                 calls.append("fetch")
-                return "\n".join(br.json.dumps(c) for c in comments)
+                return "\n".join(rb.json.dumps(c) for c in comments)
             if args[:3] == ("api", "-X", "PATCH"):
                 calls.append(("patch", args[3], args[5]))
                 return ""
@@ -139,7 +139,7 @@ class BotReviewTest(unittest.TestCase):
                 calls.append(("ready", args[2]))
                 return ""
             calls.append("review")
-            return br.json.dumps({"body": next(review_bodies)})
+            return rb.json.dumps({"body": next(review_bodies)})
 
         clock = [0.0]
 
@@ -148,18 +148,18 @@ class BotReviewTest(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as root,
-            mock.patch.object(br, "gh", side_effect=gh),
+            mock.patch.object(rb, "gh", side_effect=gh),
             mock.patch.object(
-                br,
+                rb,
                 "set_in_review",
                 side_effect=lambda url: calls.append(("status", url)),
             ),
-            mock.patch.object(br.time, "sleep", side_effect=sleep),
-            mock.patch.object(br.time, "monotonic", side_effect=lambda: clock[0]),
+            mock.patch.object(rb.time, "sleep", side_effect=sleep),
+            mock.patch.object(rb.time, "monotonic", side_effect=lambda: clock[0]),
         ):
             if has_config:
                 (Path(root) / BOT["config"]).touch()
-            result = br.bot_review("7", "https://x/issues/1", "o/r", Path(root))
+            result = rb.trigger_bot_review("7", "https://x/issues/1", "o/r", Path(root))
         return result, calls
 
     def test_triggers_then_ready_then_status_then_waits(self):

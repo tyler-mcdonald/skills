@@ -21,7 +21,7 @@ Runs checks on the diff, like duplication`"]
     D -->|scores at least 4/5| S["`**Split**
 Moves refactors into stacked PRs`"]
     S --> F["`**External AI review**
-CodeRabbit, Greptile, etc.`"]
+e.g. CodeRabbit`"]
     F --> G["`**Review handler**
 Fixes issues flagged by external AI reviewer`"]
     G --> H([Ready for human review])
@@ -36,6 +36,7 @@ Fixes issues flagged by external AI reviewer`"]
 - [router](router/SKILL.md): sends a new chat's first request to the right workflow
 - [code-review-cycle](code-review-cycle/SKILL.md): reviews a branch and fixes findings until it's ready to merge
 - [handle-pr-review](handle-pr-review/SKILL.md): addresses and replies to PR review comments
+- [bot-review](bot-review/SKILL.md): triggers an external bot to review a PR and handles its findings
 
 ## Related
 

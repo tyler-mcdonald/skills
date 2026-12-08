@@ -45,41 +45,17 @@ model: sonnet
 5. Split
    1. Invoke `split-pr` with the PR number.
 
-6. Bot review
+6. Bot Review
    1. `git push` (never force-push).
    2. Invoke `run-checks`.
-   3. Run the bot review in the background and wait for it to exit.
-   4. If it prints `none`, go to Report. If it prints `<bot login> done`, continue with that login. Otherwise stop here.
+   3. Invoke `bot-review` with the PR number and `<issue url>`.
 
-7. Handle bot review
-
-   One pass only — don't re-trigger the bot or CI.
-
-   1. Run the thread check. If it prints `[]`, go to Report.
-   2. Invoke `handle-pr-review` with the PR number, handling only `<bot login>`'s threads.
-
-8. Report
-   - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot outcome, the CI outcome, and the PR's full URL.
-
-## Thread check
-
-```sh
-<skill dir>/unhandled_bot_threads.py <pr> "<bot login>" <owner>/<repo>
-```
-
-`<skill dir>` is this skill's base directory. Prints a JSON array of the unresolved review threads the bot opened that have no reply from Claude; `[]` means there are none. `<bot login>` is the login the bot review printed.
-
-If it exits non-zero or prints anything other than a JSON array, the check failed, which is not an empty result: stop there.
-
-## Bot review
-
-```sh
-<skill dir>/bot_review.py <pr> <issue url> <owner>/<repo>
-```
-
-Triggers the repo's review bot, marks the PR ready, sets the issue to In review, and waits for the review. Prints `<bot login> done`, `<bot login> timeout`, or `none` if the repo has no review bot.
+7. Report
+   - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot review's outcome, the CI outcome, and the PR's full URL.
 
 ## Spawn messages
+
+`<skill dir>` is this skill's base directory.
 
 Finish:
 

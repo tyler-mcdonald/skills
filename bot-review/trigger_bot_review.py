@@ -145,7 +145,7 @@ def set_in_review(issue_url):
         print(result.stdout, end="", file=sys.stderr)
 
 
-def bot_review(pr, issue_url, repo, root):
+def trigger_bot_review(pr, issue_url, repo, root):
     """Trigger the bot, mark the PR and issue for review, and wait for the result."""
     bot = pick_bot(root)
     if bot is None:
@@ -166,9 +166,9 @@ def bot_review(pr, issue_url, repo, root):
 def main(argv):
     """Print the review result, or exit with the failed command's error."""
     if len(argv) != 4:
-        sys.exit("usage: bot_review.py <pr> <issue url> <owner>/<repo>")
+        sys.exit("usage: trigger_bot_review.py <pr> <issue url> <owner>/<repo>")
     try:
-        print(bot_review(argv[1], argv[2], argv[3], repo_root()))
+        print(trigger_bot_review(argv[1], argv[2], argv[3], repo_root()))
     except subprocess.CalledProcessError as error:
         sys.exit(f"{error}\n{error.stderr or ''}")
     except subprocess.TimeoutExpired as error:
