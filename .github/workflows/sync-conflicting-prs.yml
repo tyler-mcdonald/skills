@@ -1,0 +1,18 @@
+name: Sync conflicting PRs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [ready_for_review]
+
+jobs:
+  sync-conflicting-prs:
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    uses: tyler-mcdonald/agent-workflows/.github/workflows/sync-conflicting-prs.yml@main
+    with:
+      agent_instructions_repo: tyler-mcdonald/dotfiles
+    secrets: inherit
