@@ -8,7 +8,7 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 ## Steps
 
 1. Get the issue
-   - If there is one, fetch it (`gh issue view <ref> --json number,title,body,comments`) and confirm its number and title with the user in one line.
+   - If there is one, fetch it and its comments (`gh api repos/<owner>/<repo>/issues/<n>` and `gh api --paginate repos/<owner>/<repo>/issues/<n>/comments`; a bare number uses `{owner}/{repo}`) and confirm its number and title with the user in one line.
    - If there isn't, **Write it** creates it.
 
 2. Agree on a plan
