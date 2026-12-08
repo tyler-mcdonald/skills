@@ -1,6 +1,6 @@
 ---
 name: bot-review
-description: Get a PR reviewed by the repo's review bot, then handle the bot's threads. Use when asked to run a bot review on a PR.
+description: Trigger an external bot to review a PR, then handle its findings. Use when asked to run a bot review on a PR.
 ---
 
 `<skill dir>` is this skill's base directory.

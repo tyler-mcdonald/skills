@@ -36,7 +36,7 @@ Fixes issues flagged by external AI reviewer`"]
 - [router](router/SKILL.md): sends a new chat's first request to the right workflow
 - [code-review-cycle](code-review-cycle/SKILL.md): reviews a branch and fixes findings until it's ready to merge
 - [handle-pr-review](handle-pr-review/SKILL.md): addresses and replies to PR review comments
-- [bot-review](bot-review/SKILL.md): gets a PR reviewed by the repo's review bot and handles its threads
+- [bot-review](bot-review/SKILL.md): triggers an external bot to review a PR and handles its findings
 
 ## Related
 
