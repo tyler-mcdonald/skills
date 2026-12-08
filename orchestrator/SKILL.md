@@ -12,8 +12,8 @@ model: sonnet
    - Stay in that worktree for every step.
 
 2. Implement
-   1. Spawn an Opus dev subagent with: "Invoke `implement-change` for `<issue url>` with base branch `<base branch>`, opening the PR as a draft. Work in `<worktree path>`. Reply with the PR URL and any refactors it listed."
-   2. Wait for the PR URL and any refactors it listed.
+   1. Spawn an Opus dev subagent with: "Invoke `implement-change` for `<issue url>` with base branch `<base branch>`, opening the PR as a draft. Work in `<worktree path>`. Reply with the PR URL."
+   2. Wait for the PR URL.
 
 3. QA
    1. Skip this unless the change affects something a person can see or use in the app's UI. Backend or API-only changes (even ones that change API behavior), docs, config, tests, and internal refactors don't count.
@@ -21,7 +21,7 @@ model: sonnet
 
 4. Finish
    1. Spawn a fresh Sonnet subagent with the finish message.
-   2. Wait for its reply, then give its report as yours, followed by the dev subagent's listed refactors as suggested follow-up issues.
+   2. Wait for its reply, then give its report as yours.
 
 ## Finish steps
 
@@ -42,13 +42,16 @@ model: sonnet
    1. Invoke `sync-branch` with the PR's base branch.
    2. If it reports `Needs Decision` or `Failed`, stop here.
 
-5. Bot Review
+5. Split
+   1. Invoke `split-pr` with the PR number.
+
+6. Bot Review
    1. `git push` (never force-push).
    2. Invoke `run-checks`.
    3. Invoke `bot-review` with the PR number and `<issue url>`.
 
-6. Report
-   - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, the bot review's outcome, the CI outcome, and the PR's full URL.
+7. Report
+   - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot review's outcome, the CI outcome, and the PR's full URL.
 
 ## Spawn messages
 

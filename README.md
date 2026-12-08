@@ -18,7 +18,9 @@ UI changes only`"]
 Runs checks on the diff, like duplication`"]
     C --> D{"`**Review + fix loop**`"}
     D -.->|fails| X([Draft PR + notify user])
-    D -->|scores at least 4/5| F["`**External AI review**
+    D -->|scores at least 4/5| S["`**Split**
+Moves refactors into stacked PRs`"]
+    S --> F["`**External AI review**
 e.g. CodeRabbit`"]
     F --> G["`**Review handler**
 Fixes issues flagged by external AI reviewer`"]
