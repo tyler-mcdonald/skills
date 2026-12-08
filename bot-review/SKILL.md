@@ -8,7 +8,7 @@ description: Trigger an external bot to review a PR, then handle its findings. U
 ## Steps
 
 1. Run the Bot
-   1. Run `<skill dir>/run_bot.py <pr> <issue url> <owner>/<repo>` in the background and wait for it to exit. It triggers the repo's review bot, marks the PR ready, sets the issue to In review, and waits for the review.
+   1. Run `<skill dir>/trigger_bot_review.py <pr> <issue url> <owner>/<repo>` in the background and wait for it to exit. It triggers the repo's review bot, marks the PR ready, sets the issue to In review, and waits for the review.
    2. If it prints `none`, reply `none` and stop. If it prints `<bot login> done`, continue with that login. Otherwise reply with its output and stop.
 
 2. Check Threads

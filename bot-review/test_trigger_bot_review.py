@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 spec = importlib.util.spec_from_file_location(
-    "run_bot", Path(__file__).with_name("run_bot.py")
+    "trigger_bot_review", Path(__file__).with_name("trigger_bot_review.py")
 )
 rb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rb)
@@ -159,7 +159,7 @@ class BotReviewTest(unittest.TestCase):
         ):
             if has_config:
                 (Path(root) / BOT["config"]).touch()
-            result = rb.run_bot("7", "https://x/issues/1", "o/r", Path(root))
+            result = rb.trigger_bot_review("7", "https://x/issues/1", "o/r", Path(root))
         return result, calls
 
     def test_triggers_then_ready_then_status_then_waits(self):
