@@ -149,20 +149,15 @@ class BotReviewTest(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as root,
             mock.patch.object(rb, "gh", side_effect=gh),
-            mock.patch.object(
-                rb,
-                "set_in_review",
-                side_effect=lambda url: calls.append(("status", url)),
-            ),
             mock.patch.object(rb.time, "sleep", side_effect=sleep),
             mock.patch.object(rb.time, "monotonic", side_effect=lambda: clock[0]),
         ):
             if has_config:
                 (Path(root) / BOT["config"]).touch()
-            result = rb.trigger_bot_review("7", "https://x/issues/1", "o/r", Path(root))
+            result = rb.trigger_bot_review("7", "o/r", Path(root))
         return result, calls
 
-    def test_triggers_then_ready_then_status_then_waits(self):
+    def test_triggers_then_ready_then_waits(self):
         result, calls = self.run_review(
             review_bodies=["Currently processing", BOT["done"]]
         )
@@ -177,7 +172,6 @@ class BotReviewTest(unittest.TestCase):
                     f"body={BOX.replace('[ ]', '[x]')}",
                 ),
                 ("ready", "7"),
-                ("status", "https://x/issues/1"),
                 "review",
                 "review",
             ],
@@ -186,7 +180,7 @@ class BotReviewTest(unittest.TestCase):
     def test_no_bot(self):
         result, calls = self.run_review(has_config=False)
         self.assertEqual(result, "none")
-        self.assertEqual(calls, [("ready", "7"), ("status", "https://x/issues/1")])
+        self.assertEqual(calls, [("ready", "7")])
 
     def test_no_box_exits_before_ready(self):
         with self.assertRaises(SystemExit) as exit:

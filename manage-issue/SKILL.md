@@ -46,7 +46,6 @@ For a parent issue, the body is one sentence describing its highest-level behavi
 3. Post it
    - For an existing issue, use `gh issue edit <ref> --body-file <file>`.
    - Otherwise, `gh issue create --body-file <file>`.
-   - Add a new issue to the project board with `gh project item-add 1 --owner tyler-mcdonald --url <issue url>`.
    - Record blockers as `blocked by` relationships, not in Notes: `gh api -X POST repos/<owner>/<repo>/issues/<blocked n>/dependencies/blocked_by -F issue_id=$(gh api repos/<owner>/<repo>/issues/<blocker n> --jq .id)`.
 
 ## Example

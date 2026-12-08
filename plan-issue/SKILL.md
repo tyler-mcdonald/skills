@@ -1,6 +1,6 @@
 ---
 name: plan-issue
-description: Plan a GitHub issue and write the plan into it, without implementing it. Use when an issue needs planning (asked for, labeled unplanned, or no requirements), to put a plan agreed in chat into an issue, or to split an issue into sub-issues.
+description: Plan a GitHub issue and write the plan into it, without implementing it. Use when an issue needs planning (asked for or no requirements), to put a plan agreed in chat into an issue, or to split an issue into sub-issues.
 ---
 
 Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent implements it from there.
@@ -15,11 +15,10 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 
    If the user explicitly approved a plan in this chat, use it as the draft and start at the stress test. Loose agreement (e.g. "sounds good") isn't approval: show the plan and ask the user to approve it first in the same message, not with the `AskUserQuestion` tool.
 
-   1. If there's an issue, set its Status to "Planning" with the `set-issue-status` skill.
-   2. Explore the repo's local checkout, read-only (no worktree, no file changes), enough to see how this area is built: relevant files, patterns, conventions.
-   3. Draft a concrete plan and present it.
-   4. Spawn a fresh **Stress test** subagent given only the plan and the repo path.
-   5. Answer its questions: look up facts yourself and ask the user only about decisions. Revise the plan or push back with reasoning. If its questions are still open, send them back to it for another round.
+   1. Explore the repo's local checkout, read-only (no worktree, no file changes), enough to see how this area is built: relevant files, patterns, conventions.
+   2. Draft a concrete plan and present it.
+   3. Spawn a fresh **Stress test** subagent given only the plan and the repo path.
+   4. Answer its questions: look up facts yourself and ask the user only about decisions. Revise the plan or push back with reasoning. If its questions are still open, send them back to it for another round.
 
 3. Scope it
    1. Split the plan into one issue per part that can ship on its own (e.g. a backend config change and a frontend behavior change). Keep parts together only when one can't work without the other.
@@ -30,8 +29,9 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 4. Write it
    - Write the plan into the issue with the `manage-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
 
-5. Mark it ready
-   - Set every issue written in **Write it**, including new sub-issues, to "Ready to work" with the `set-issue-status` skill.
+5. Label it planned
+   - If the repo has no `planned` label (`gh api repos/{owner}/{repo}/labels/planned` returns 404), create it: `gh api repos/{owner}/{repo}/labels -f name=planned -f color=fdf8e4 -f description="Planned and ready to work"`.
+   - Add it to every issue written in **Write it**, including new sub-issues: `gh api repos/{owner}/{repo}/issues/<n>/labels -f "labels[]=planned"`.
 
 6. Report and stop
    - Give the issue URL.
