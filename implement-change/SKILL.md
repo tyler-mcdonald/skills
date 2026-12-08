@@ -6,14 +6,13 @@ description: Implement an issue or requested change in the current worktree and 
 ## Steps
 
 1. Read the Goal
-   - For an issue, read it and its comments (`gh issue view <url> --json title,body,comments`), plus any linked or parent issues. Together with any docs they link, they are the plan.
+   - For an issue, read it, its comments, and any linked or parent issues and docs. Together they are the plan.
 
 2. Make the Change
    - Commit preparatory refactors as separate commits before the feature commits.
-   - Never force-push. To pick up changes from the base branch, merge it instead of rebasing.
+   - Never force-push. To pick up changes from the base branch, invoke `sync-branch`.
 
 3. Open the PR
-   1. Commit and `git push -u origin HEAD`.
-   2. Open the PR against the base branch with the `open-pr` skill, linked to the issue if there is one, and as a draft if asked.
-   3. Invoke `run-checks`.
-   4. Reply with the PR URL.
+   - Commit, push, and open the PR against the base branch with `open-pr`, linked to the issue if there is one.
+   - Invoke `run-checks`.
+   - Reply with the PR URL.
