@@ -34,7 +34,7 @@ You are the coordinator.
 
 1. Find the Goal
    1. Find the source of the goal. Don't read it for meaning, just confirm it exists. Use the first one that exists:
-      1. The issue linked to the target's PR (`gh pr view`): its closing issues (`closingIssuesReferences`), then `Closes/Fixes/Resolves #N` in the body.
+      1. The issue linked to the target's PR (`gh api repos/{owner}/{repo}/pulls/<n>`, or `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open"` for a branch): `Closes/Fixes/Resolves #N` in its body.
       2. A PR description that states the goal and what "done" means.
    2. Record it as `goal_source` (`"#142"`, or `"PR #141 description"`).
    3. If neither exists, stop before reviewing: `needs_grounding`. Report what you checked and ask the caller to link an issue or describe the goal. Never derive the goal from the diff or commit messages.
