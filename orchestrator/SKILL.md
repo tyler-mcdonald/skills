@@ -31,8 +31,7 @@ model: sonnet
 
 2. Refine
    1. Skip this if the effort is `low`.
-   2. Spawn a fresh Sonnet subagent with the refine message.
-   3. Wait for its reply.
+   2. Invoke `refine-diff` with the PR's base branch and goal `<issue url>`.
 
 3. Review
    1. Invoke `code-review-cycle` with the PR number and the effort.
@@ -40,8 +39,8 @@ model: sonnet
    3. Otherwise continue to Sync — its report is not the end of your run.
 
 4. Sync
-   1. `git fetch origin && git merge --no-edit origin/<target>`, where target is the PR's base branch.
-   2. Resolve any conflicts, keeping the intent of both sides, then `git commit --no-edit`.
+   1. Invoke `sync-branch` with the PR's base branch.
+   2. If it reports `Needs Decision` or `Failed`, stop here.
 
 5. Split
    1. Invoke `split-pr` with the PR number.
@@ -85,10 +84,6 @@ Triggers the repo's review bot, marks the PR ready, sets the issue to In review,
 Finish:
 
 > Read `<skill dir>/SKILL.md` and run its Finish steps for PR `<pr>` on `<issue url>`, base branch `<base branch>`. Work in `<worktree path>`. Reply with the Report.
-
-Refine:
-
-> Invoke `refine-diff` with base `<target>`, where target is PR `<pr>`'s base branch, and goal `<issue url>`. Work in `<worktree path>`.
 
 Dev:
 

@@ -12,15 +12,17 @@ Used to build [Cardcase](https://github.com/tyler-mcdonald/cardcase).
 flowchart TD
     A([GitHub issue]) --> B["`**Dev agent**
 Implements the issue`"]
-    B --> D{"`**Review + fix loop**`"}
-    D -->|scores at least 4/5| E["`**QA**
+    B --> E["`**QA**
 UI changes only`"]
+    E --> C["`**Refine**
+Runs checks on the diff, like duplication`"]
+    C --> D{"`**Review + fix loop**`"}
     D -.->|fails| X([Draft PR + notify user])
-    E --> C["`**Refine agent**
-Runs checks on the diff, like library usage`"]
-    C --> F["`**External AI review**
+    D -->|scores at least 4/5| S["`**Split**
+Moves refactors into stacked PRs`"]
+    S --> F["`**External AI review**
 CodeRabbit, Greptile, etc.`"]
-    F --> G["`**CI agent**
+    F --> G["`**Review handler**
 Fixes issues flagged by external AI reviewer`"]
     G --> H([Ready for human review])
 ```
