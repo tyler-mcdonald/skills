@@ -1,6 +1,6 @@
 ---
 name: plan-issue
-description: Plan a GitHub issue and write the plan into it, without implementing it. Use when an issue needs planning (asked for, no `planned` label, or no requirements), to put a plan agreed in chat into an issue, or to split an issue into sub-issues.
+description: Plan a GitHub issue and write the plan into it, without implementing it. Use when an issue needs planning (asked for or no requirements), to put a plan agreed in chat into an issue, or to split an issue into sub-issues.
 ---
 
 Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent implements it from there.
