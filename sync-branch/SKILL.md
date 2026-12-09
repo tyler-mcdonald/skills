@@ -4,7 +4,7 @@ description: Merge the base branch into the current branch, resolve conflicts, a
 model: sonnet
 ---
 
-The argument is the base branch (e.g. `main`). With none, use the PR's base (`gh pr view --json baseRefName`), else the repo's default branch.
+The argument is the base branch (e.g. `main`). With none, use the base of the branch's open PR (`gh api "repos/{owner}/{repo}/pulls?head={owner}:{branch}&state=open" --jq '.[0].base.ref // empty'`), else the repo's default branch.
 
 1. `git fetch origin`, then `git merge origin/<base>`. If nothing changed, report `Up To Date` and stop. If it merged cleanly, skip to step 4.
 2. For each conflicted file (`git diff --name-only --diff-filter=U`), read both sides and their commits (`git log --oneline --merge -- <file>`), resolve it keeping both intents, and `git add` it.

@@ -24,7 +24,7 @@ Args: `<skill> [N]`. N defaults to 3. Read-only — never edit the measured skil
    Grep the transcripts for each of these, and report counts with an example:
 
    - Refused tool calls and the retry that followed.
-   - The same fetch repeated (`gh issue view`, `gh pr view`, the same file read).
+   - The same fetch repeated (the same issue or PR fetch, the same file read).
    - Check runs (tests, lint, typecheck) per commit SHA — the same SHA checked more than once.
    - Tool results over 10k chars, especially ones that repeat (polling, watch loops, full diffs).
    - Subagent replies that repeat a file the subagent also wrote, compared by size.

@@ -14,7 +14,8 @@ description: Run a branch's checks and fix what fails, in CI if the repo has it,
    - If the branch has no PR, open one with the `open-pr` skill.
 
 3. Watch CI
-   - Run `gh pr checks <pr> --watch` in the background and wait for it to finish.
+   - List the commit's runs with `gh run list --commit $(git rev-parse HEAD) --json databaseId`; if none yet, retry every 15 seconds for up to 2 minutes.
+   - Run `gh run watch <run id> --exit-status` for each in the background and wait for them to finish.
    - If every check passes, stop here.
 
 4. Fix Failures

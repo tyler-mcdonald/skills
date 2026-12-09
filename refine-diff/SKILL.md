@@ -19,9 +19,11 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
 1. Set Base and Goal
    - Fetch `origin`.
    - With a PR argument:
-     - Work on its branch, in the worktree that already has it, else invoke `setup-worktree` and run `gh pr checkout <pr>`.
+     - Work on its branch, in the worktree that already has it. Otherwise:
+       1. Invoke `setup-worktree`.
+       2. `git fetch origin pull/<pr>/head`, then `git switch -c <head> FETCH_HEAD`, where `<head>` is `gh api repos/{owner}/{repo}/pulls/<pr> --jq .head.ref`.
      - The base is the PR's base branch.
-     - The goal is its linked issue (`closingIssuesReferences`), else its description.
+     - The goal is the issue its body closes (`Closes`, `Fixes`, or `Resolves #N`), else its description.
    - Otherwise:
      - The base is the argument, else the default branch.
      - The goal is the issue or request you were given.
