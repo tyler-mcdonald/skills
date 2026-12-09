@@ -199,11 +199,11 @@ class CloudRouteTest(unittest.TestCase):
     def test_mark_ready_routes(self):
         with (
             mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": "true"}),
-            mock.patch.object(ops, "api") as api,
+            mock.patch.object(ops, "gh", return_value="not json") as gh,
         ):
             ops.mark_ready(3, "o/r")
-        api.assert_called_once_with(
-            "repos/o/r/pulls/3/ccr/ready_for_review", "-X", "POST"
+        gh.assert_called_once_with(
+            "api", "repos/o/r/pulls/3/ccr/ready_for_review", "-X", "POST"
         )
         with (
             mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": ""}),
@@ -291,6 +291,32 @@ class MainTest(unittest.TestCase):
         ):
             ops.main(["threads", "9", "--repo", "o/r"])
         self.assertIn("unexpected response", str(exit.exception.code))
+
+    def test_gh_failure_names_the_command_not_its_arguments(self):
+        error = ops.subprocess.CalledProcessError(
+            1, ["gh", "api", "repos/o/r/issues", "-f", "body=long body"], stderr="boom"
+        )
+        with (
+            mock.patch.object(ops, "gh", side_effect=error),
+            self.assertRaises(SystemExit) as exit,
+        ):
+            ops.main(["create-issue", "--title", "t", "--body", "long body"])
+        self.assertEqual(
+            exit.exception.code,
+            "`gh api repos/o/r/issues` failed with exit code 1\nboom",
+        )
+
+
+class BodyFileTest(unittest.TestCase):
+    def test_gh_reads_the_body_file(self):
+        with (
+            mock.patch.object(ops, "api", return_value=None) as api,
+            self.assertRaises(SystemExit),
+        ):
+            ops.main(["edit-issue", "o/r#4", "--body-file", "plan.md"])
+        api.assert_called_once_with(
+            "repos/o/r/issues/4", "-X", "PATCH", "-F", "body=@plan.md"
+        )
 
 
 if __name__ == "__main__":

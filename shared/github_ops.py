@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import time
+from itertools import takewhile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -86,11 +87,18 @@ def repo_flags(repo):
     return ["-R", repo] if repo else []
 
 
+def field(key, value):
+    """A `-f key=value` argument, or `-F key=@file` so gh reads a Path itself."""
+    return (
+        ("-F", f"{key}=@{value}")
+        if isinstance(value, Path)
+        else ("-f", f"{key}={value}")
+    )
+
+
 def fields(**values):
-    """`-f key=value` arguments for the values that are set."""
-    return [
-        arg for k, v in values.items() if v is not None for arg in ("-f", f"{k}={v}")
-    ]
+    """Field arguments for the values that are set."""
+    return [arg for k, v in values.items() if v is not None for arg in field(k, v)]
 
 
 def api(path, *args):
@@ -263,7 +271,12 @@ def edit_pr(number, title=None, body=None, base=None, repo=None):
 def mark_ready(number, repo=None):
     """Mark a draft PR ready for review."""
     if in_cloud():
-        api(f"{repo_path(repo)}/pulls/{number}/ccr/ready_for_review", "-X", "POST")
+        gh(
+            "api",
+            f"{repo_path(repo)}/pulls/{number}/ccr/ready_for_review",
+            "-X",
+            "POST",
+        )
     else:
         gh("pr", "ready", str(number), *repo_flags(repo))
 
@@ -456,7 +469,13 @@ def failed_log(run_id, repo=None):
 
 
 def body_of(args):
-    return Path(args.body_file).read_text() if args.body_file else args.body
+    """The body text, or the body file's Path for gh to read."""
+    return Path(args.body_file) if args.body_file else args.body
+
+
+def command_of(error):
+    """A failed command up to its first flag, without the field values after it."""
+    return " ".join(takewhile(lambda arg: not arg.startswith("-"), error.cmd))
 
 
 def checks_exit_code(results):
@@ -635,8 +654,13 @@ def main(argv=None):
         result = args.func(args)
         code = args.exit_code(result) if args.exit_code else 0
     except subprocess.CalledProcessError as error:
-        sys.exit(f"{error}\n{error.stderr or ''}")
-    except (subprocess.TimeoutExpired, OpsError, OSError) as error:
+        sys.exit(
+            f"`{command_of(error)}` failed with exit code {error.returncode}\n"
+            f"{error.stderr or ''}"
+        )
+    except subprocess.TimeoutExpired as error:
+        sys.exit(f"`{command_of(error)}` timed out after {error.timeout} seconds")
+    except (OpsError, OSError) as error:
         sys.exit(str(error))
     except (ValueError, LookupError, TypeError) as error:
         sys.exit(f"unexpected response from GitHub: {error!r}")
