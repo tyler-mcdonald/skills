@@ -21,7 +21,10 @@ RUNS_WAIT_SECONDS = 2 * 60
 RUNS_POLL_SECONDS = 15
 PASSING = {"success", "skipped", "neutral"}
 CLOSES = re.compile(
-    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?) #(\d+)\b", re.IGNORECASE
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?[ \t]*"
+    r"(?:https://github\.com/(?P<url_repo>[\w.-]+/[\w.-]+)/issues/"
+    r"|(?P<repo>[\w.-]+/[\w.-]+)?#)(?P<n>\d+)\b",
+    re.IGNORECASE,
 )
 REF = re.compile(r"^(?:(?P<repo>[\w.-]+/[\w.-]+)#|#)?(?P<n>\d+)$")
 URL = re.compile(r"github\.com/(?P<repo>[\w.-]+/[\w.-]+)/(?:issues|pull)/(?P<n>\d+)")
@@ -36,6 +39,9 @@ query($owner: String!, $repo: String!, $pr: Int!) {
           line
           comments(first: 100) {
             nodes { databaseId author { login __typename } body }
+          }
+          lastComment: comments(last: 1) {
+            nodes { author { login __typename } }
           }
         }
       }
@@ -107,9 +113,18 @@ def parse_ref(ref):
     return match["repo"], int(match["n"])
 
 
-def closed_issues(body):
-    """Issue numbers a PR body closes with Closes, Fixes, or Resolves #N."""
-    return [int(n) for n in CLOSES.findall(body or "")]
+def closed_issues(body, repo):
+    """Numbers of the repo's issues a PR body closes with Closes, Fixes, or Resolves."""
+    return [
+        int(m["n"])
+        for m in CLOSES.finditer(body or "")
+        if (m["url_repo"] or m["repo"] or repo).lower() == repo.lower()
+    ]
+
+
+def repo_of(item):
+    """The `owner/name` of an issue's or PR's repo."""
+    return item["repository_url"].removeprefix("https://api.github.com/repos/")
 
 
 # Issues
@@ -122,6 +137,7 @@ def get_issue(ref):
     issue = api(path)
     return {
         "number": issue["number"],
+        "repo": repo_of(issue),
         "title": issue["title"],
         "body": issue["body"] or "",
         "url": issue["html_url"],
@@ -160,7 +176,7 @@ def open_blockers(ref):
             "number": b["number"],
             "title": b["title"],
             "url": b["html_url"],
-            "repo": b["repository_url"].removeprefix("https://api.github.com/repos/"),
+            "repo": repo_of(b),
         }
         for b in api_list(f"{repo_path(repo)}/issues/{n}/dependencies/blocked_by")
         if b["state"] == "open"
@@ -201,15 +217,18 @@ def pr_summary(pr):
         "base": pr["base"]["ref"],
         "head": pr["head"]["ref"],
         "changed_files": pr.get("changed_files"),
-        "closes": closed_issues(pr["body"]),
+        "closes": closed_issues(pr["body"], pr["base"]["repo"]["full_name"]),
     }
 
 
 def get_pr(number=None, repo=None, branch=None):
     """A PR, or a branch's open PR when no number is given; None if none."""
     if number is None:
+        branch = branch or git("branch", "--show-current")
+        if not branch:
+            raise OpsError("not on a branch; pass --branch")
         owner = repo.split("/")[0] if repo else "{owner}"
-        head = quote(f"{owner}:{branch or git('branch', '--show-current')}", safe=":{}")
+        head = quote(f"{owner}:{branch}", safe=":{}")
         found = api(f"{repo_path(repo)}/pulls?head={head}&state=open")
         if not found:
             return None
@@ -217,13 +236,14 @@ def get_pr(number=None, repo=None, branch=None):
     return pr_summary(api(f"{repo_path(repo)}/pulls/{number}"))
 
 
-def issue_pr(ref):
-    """The open PR whose body closes the issue, or None."""
+def issue_prs(ref):
+    """The open PRs whose body closes the issue."""
     repo, n = parse_ref(ref)
-    for pr in api_list(f"{repo_path(repo)}/pulls?state=open&per_page=100"):
-        if n in closed_issues(pr["body"]):
-            return get_pr(pr["number"], repo)
-    return None
+    return [
+        get_pr(pr["number"], repo)
+        for pr in api_list(f"{repo_path(repo)}/pulls?state=open&per_page=100")
+        if n in closed_issues(pr["body"], pr["base"]["repo"]["full_name"])
+    ]
 
 
 def create_pr(title, body, base, head=None, draft=False, repo=None):
@@ -277,8 +297,20 @@ def is_claude(who):
     return bool(who) and who["bot"] and who["login"] == "claude"
 
 
-def thread(resolved, path, line, comments):
-    return {"resolved": resolved, "path": path, "line": line, "comments": comments}
+def thread(resolved, path, line, comments, last):
+    """A review thread; `last` is its last reply's author, `comments` may stop short."""
+    return {
+        "resolved": resolved,
+        "path": path,
+        "line": line,
+        "comments": comments,
+        "last": last,
+    }
+
+
+def graphql_commenter(author):
+    author = author or {}
+    return commenter(author.get("login"), author.get("__typename") == "Bot")
 
 
 def comment(comment_id, who, body):
@@ -298,25 +330,23 @@ def graphql_threads(number, repo):
         "-f",
         f"query={THREADS_QUERY}",
     )
-    nodes = data["data"]["repository"]["pullRequest"]["reviewThreads"]["nodes"]
+    pr = data["data"]["repository"]["pullRequest"]
+    if pr is None:
+        raise OpsError(f"no PR #{number}")
     return [
         thread(
             t["isResolved"],
             t["path"],
             t["line"],
             [
-                comment(
-                    c["databaseId"],
-                    commenter(
-                        (c["author"] or {}).get("login"),
-                        (c["author"] or {}).get("__typename") == "Bot",
-                    ),
-                    c["body"],
-                )
+                comment(c["databaseId"], graphql_commenter(c["author"]), c["body"])
                 for c in t["comments"]["nodes"]
             ],
+            graphql_commenter(t["lastComment"]["nodes"][-1]["author"])
+            if t["lastComment"]["nodes"]
+            else None,
         )
-        for t in nodes
+        for t in pr["reviewThreads"]["nodes"]
     ]
 
 
@@ -340,7 +370,8 @@ def cloud_threads(number, repo):
             )
             for c in found
         ]
-        threads.append(thread(t["resolved"], t["path"], t["line"], comments))
+        last = comments[-1]["author"] if comments else None
+        threads.append(thread(t["resolved"], t["path"], t["line"], comments, last))
     return threads
 
 
@@ -349,10 +380,9 @@ def threads_to_handle(threads):
     for t in threads:
         if t["resolved"] or not t["comments"]:
             continue
-        last = t["comments"][-1]["author"]
-        if is_claude(last):
+        if is_claude(t["last"]):
             continue
-        last = last or {}
+        last = t["last"] or {}
         yield {
             "path": t["path"],
             "line": t["line"],
@@ -400,10 +430,12 @@ def watch_checks(sha=None, repo=None):
     results = []
     for run_id in ids:
         args = [str(run_id), *repo_flags(repo)]
-        subprocess.run(["gh", "run", "watch", *args], capture_output=True, check=False)
+        gh("run", "watch", *args, timeout=None)
         run = json.loads(
-            gh("run", "view", *args, "--json", "databaseId,name,conclusion")
+            gh("run", "view", *args, "--json", "databaseId,name,status,conclusion")
         )
+        if run["status"] != "completed":
+            raise OpsError(f"CI run {run_id} is still {run['status']}")
         results.append(
             {
                 "id": run["databaseId"],
@@ -521,8 +553,8 @@ def parser():
 
     c = command(
         "issue-pr",
-        "print the open PR that closes an issue (null if none)",
-        lambda a: issue_pr(a.ref),
+        "print the open PRs that close an issue",
+        lambda a: issue_prs(a.ref),
         "json",
     )
     add_ref(c)
@@ -606,6 +638,8 @@ def main(argv=None):
         sys.exit(f"{error}\n{error.stderr or ''}")
     except (subprocess.TimeoutExpired, OpsError, OSError) as error:
         sys.exit(str(error))
+    except (ValueError, LookupError, TypeError) as error:
+        sys.exit(f"unexpected response from GitHub: {error!r}")
     if args.output == "json":
         print(json.dumps(result))
     elif args.output == "text":
