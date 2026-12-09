@@ -44,9 +44,9 @@ For a parent issue, the body is one sentence describing its highest-level behavi
    - Make each revision with Edit on the file, so only the changes show, and ask again.
 
 3. Post it
-   - For an existing issue, use `gh issue edit <ref> --body-file <file>`.
-   - Otherwise, `gh issue create --body-file <file>`.
-   - Add a new issue to the project board with `gh project item-add 1 --owner tyler-mcdonald --url <issue url>`.
+   - For an existing issue, use `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -F body=@<file>`.
+   - Otherwise, `gh api repos/<owner>/<repo>/issues -f title="<title>" -F body=@<file>`.
+   - With no repo given, `<owner>/<repo>` is `{owner}/{repo}`.
    - Record blockers as `blocked by` relationships, not in Notes: `gh api -X POST repos/<owner>/<repo>/issues/<blocked n>/dependencies/blocked_by -F issue_id=$(gh api repos/<owner>/<repo>/issues/<blocker n> --jq .id)`.
 
 ## Example

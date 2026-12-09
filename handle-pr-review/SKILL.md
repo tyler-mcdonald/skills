@@ -7,7 +7,7 @@ context: fork
 ## Steps
 
 1. Find the PR
-   - Use the argument (number or URL) if given, otherwise the current branch's PR (`gh pr view`).
+   - Use the argument (number or URL) if given, otherwise the current branch's open PR (`gh api "repos/{owner}/{repo}/pulls?head={owner}:{branch}&state=open"`).
    - Note its number `<n>` and `<owner>/<repo>` from its URL.
    - Pull the branch.
    - Invoke `sync-branch`. Keep going if it reports `Needs Decision`.
@@ -32,7 +32,7 @@ context: fork
 4. Commit and push
    - Commit by concern as you go, generally one commit per review change.
    - Push once all changes are in. Skip the push if you made no commits.
-   - After pushing, if the PR title no longer describes the diff, update it with `gh pr edit <n> --title`, following the `open-pr` skill's title rules. Leave an accurate title alone.
+   - After pushing, if the PR title no longer describes the diff, update it with `gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -f title="<title>"`, following the `open-pr` skill's title rules. Leave an accurate title alone.
 
 5. Reply
    - Reply briefly in every thread you handled, whether or not you changed code.
