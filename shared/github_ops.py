@@ -347,9 +347,12 @@ def cloud_threads(number, repo):
 def threads_to_handle(threads):
     """Unresolved threads whose last reply isn't from Claude."""
     for t in threads:
-        if t["resolved"] or not t["comments"] or is_claude(t["comments"][-1]["author"]):
+        if t["resolved"] or not t["comments"]:
             continue
-        last = t["comments"][-1]["author"] or {}
+        last = t["comments"][-1]["author"]
+        if is_claude(last):
+            continue
+        last = last or {}
         yield {
             "path": t["path"],
             "line": t["line"],
