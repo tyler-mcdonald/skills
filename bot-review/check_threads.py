@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 import json
-import subprocess
 import sys
 from pathlib import Path
 
-FETCH_THREADS = Path(__file__).parent / "../handle-pr-review/fetch_threads.py"
-
-
-def fetch_threads(pr, repo):
-    cmd = [sys.executable, str(FETCH_THREADS), pr, repo]
-    result = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    return json.loads(result.stdout)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
+import github_ops
 
 
 def unhandled_threads(threads, bot):
@@ -24,8 +18,8 @@ def unhandled_threads(threads, bot):
 
 
 if __name__ == "__main__":
-    pr = sys.argv[1]
+    pr = int(sys.argv[1])
     bot = sys.argv[2].removesuffix("[bot]")
-    repo = sys.argv[3] if len(sys.argv) > 3 else ""
-    json.dump(unhandled_threads(fetch_threads(pr, repo), bot), sys.stdout)
+    repo = sys.argv[3] if len(sys.argv) > 3 else None
+    json.dump(unhandled_threads(github_ops.review_threads(pr, repo), bot), sys.stdout)
     print()

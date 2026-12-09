@@ -3,6 +3,8 @@ name: refine-diff
 description: Run a set of checks on a diff and apply the findings worth making. Use when asked to refine a diff or a PR.
 ---
 
+`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
+
 Checks only report. You decide on every finding and make the changes.
 
 ## Checks
@@ -21,9 +23,9 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
    - With a PR argument:
      - Work on its branch, in the worktree that already has it. Otherwise:
        1. Invoke `setup-worktree`.
-       2. `git fetch origin pull/<pr>/head`, then `git switch -c <head> FETCH_HEAD`, where `<head>` is `gh api repos/{owner}/{repo}/pulls/<pr> --jq .head.ref`.
+       2. `git fetch origin pull/<pr>/head`, then `git switch -c <head> FETCH_HEAD`, where `<head>` is the `head` from `<ops> pr <pr>`.
      - The base is the PR's base branch.
-     - The goal is the issue its body closes (`Closes`, `Fixes`, or `Resolves #N`), else its description.
+     - The goal is the issue it closes (`closes` from `<ops> pr <pr>`), else its description.
    - Otherwise:
      - The base is the argument, else the default branch.
      - The goal is the issue or request you were given.

@@ -3,20 +3,22 @@ name: open-pr
 description: Open or update a branch's pull request. Use whenever opening a PR.
 ---
 
+`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
+
 - After this skill's rules, apply any PR conventions in the repo's CLAUDE.md (e.g. allowed scopes). They take precedence where they're more specific.
 
 ## Steps
 
 1. Find the PR
-   - Look for the branch's open PR: `gh api "repos/{owner}/{repo}/pulls?head={owner}:{branch}&state=open"`. `<n>` is its `number`.
+   - Look for the branch's open PR with `<ops> pr`. `<n>` is its `number`.
 
 2. Update or Create
-   - If it has one, set its title and body: `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title="<title>" -f body="<body>"`.
-   - Otherwise create it ready for review, or as a draft if the caller asks (`-F draft=true`): `gh api repos/{owner}/{repo}/pulls -f title="<title>" -f head=<branch> -f base=<base> -f body="<body>"`. The base is the branch it's stacked on, if any, else the default branch.
+   - If it has one, set its title and body: `<ops> edit-pr <n> --title "<title>" --body "<body>"`.
+   - Otherwise create it ready for review, or as a draft if the caller asks (`--draft`): `<ops> create-pr --title "<title>" --body "<body>" --base <base>`. The base is the branch it's stacked on, if any, else the default branch.
 
 3. Mark It Ready
    - Skip this if the caller asks for a draft or the PR is already ready.
-   - `gh pr ready <n>`. If that fails with "GraphQL is not available", use `gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/ready_for_review`.
+   - `<ops> ready <n>`.
 
 ## PR body
 
