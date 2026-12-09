@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import os
 import re
 import subprocess
 import sys
@@ -128,14 +129,27 @@ def review_done(repo, comment_id, bot):
     return bot["done"] in fetch_comment(repo, comment_id)["body"]
 
 
+def in_cloud():
+    """Whether this is a Claude Code cloud session, where GraphQL is blocked."""
+    return os.environ.get("CLAUDE_CODE_REMOTE") == "true"
+
+
+def mark_ready(pr, repo):
+    """Mark the PR ready, using the cloud-only route in a cloud session."""
+    if in_cloud():
+        gh("api", "-X", "POST", f"repos/{repo}/pulls/{pr}/ccr/ready_for_review")
+    else:
+        gh("pr", "ready", pr, "-R", repo)
+
+
 def trigger_bot_review(pr, repo, root):
     """Trigger the bot, mark the PR ready for review, and wait for the result."""
     bot = pick_bot(root)
     if bot is None:
-        gh("pr", "ready", pr, "-R", repo)
+        mark_ready(pr, repo)
         return "none"
     comment_id = trigger(pr, repo, bot)
-    gh("pr", "ready", pr, "-R", repo)
+    mark_ready(pr, repo)
     done = poll(
         lambda: review_done(repo, comment_id, bot),
         REVIEW_TIMEOUT_SECONDS,
