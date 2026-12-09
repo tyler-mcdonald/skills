@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import os
 import re
 import subprocess
 import sys
@@ -20,7 +21,6 @@ BOX_POLL_SECONDS = 10
 REVIEW_TIMEOUT_SECONDS = 15 * 60
 REVIEW_POLL_SECONDS = 60
 GH_TIMEOUT_SECONDS = 30
-GRAPHQL_BLOCKED = "GraphQL is not available"
 
 
 def gh(*args):
@@ -129,14 +129,17 @@ def review_done(repo, comment_id, bot):
     return bot["done"] in fetch_comment(repo, comment_id)["body"]
 
 
+def in_cloud():
+    """Whether this is a Claude Code cloud session, where GraphQL is blocked."""
+    return os.environ.get("CLAUDE_CODE_REMOTE") == "true"
+
+
 def mark_ready(pr, repo):
-    """Mark the PR ready, using the cloud route where GraphQL is blocked."""
-    try:
-        gh("pr", "ready", pr, "-R", repo)
-    except subprocess.CalledProcessError as error:
-        if GRAPHQL_BLOCKED not in (error.stderr or ""):
-            raise
+    """Mark the PR ready, using the cloud-only route in a cloud session."""
+    if in_cloud():
         gh("api", "-X", "POST", f"repos/{repo}/pulls/{pr}/ccr/ready_for_review")
+    else:
+        gh("pr", "ready", pr, "-R", repo)
 
 
 def trigger_bot_review(pr, repo, root):

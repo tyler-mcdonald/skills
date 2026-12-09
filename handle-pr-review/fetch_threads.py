@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import os
 import subprocess
 import sys
 
@@ -34,7 +35,9 @@ def is_claude(author):
     return is_bot(author) and author.get("login") == "claude"
 
 
-GRAPHQL_BLOCKED = "GraphQL is not available"
+def in_cloud():
+    """Whether this is a Claude Code cloud session, where GraphQL is blocked."""
+    return os.environ.get("CLAUDE_CODE_REMOTE") == "true"
 
 
 def gh_json(*args):
@@ -45,23 +48,20 @@ def gh_json(*args):
 def fetch_review_thread_nodes(pr, repo):
     # gh fills in {owner}/{repo} from the current checkout when no repo is given.
     owner, name = repo.split("/", 1) if repo else ("{owner}", "{repo}")
-    try:
-        data = gh_json(
-            "api",
-            "graphql",
-            "-F",
-            f"owner={owner}",
-            "-F",
-            f"repo={name}",
-            "-F",
-            f"pr={pr}",
-            "-f",
-            f"query={QUERY}",
-        )["data"]
-    except subprocess.CalledProcessError as error:
-        if GRAPHQL_BLOCKED not in (error.stderr or ""):
-            raise
+    if in_cloud():
         return fetch_cloud_thread_nodes(pr, f"{owner}/{name}")
+    data = gh_json(
+        "api",
+        "graphql",
+        "-F",
+        f"owner={owner}",
+        "-F",
+        f"repo={name}",
+        "-F",
+        f"pr={pr}",
+        "-f",
+        f"query={QUERY}",
+    )["data"]
     return data["repository"]["pullRequest"]["reviewThreads"]["nodes"]
 
 
