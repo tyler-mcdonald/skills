@@ -1,3 +1,4 @@
+import inspect
 import os
 import subprocess
 import unittest
@@ -5,6 +6,21 @@ from unittest import mock
 
 import github_ops as ops
 from _github import client, issues, threads
+
+
+class CommandsTest(unittest.TestCase):
+    def test_arguments_match_function_parameters(self):
+        for name, command in ops.COMMANDS.items():
+            dests = {
+                names[0].lstrip("-").replace("-", "_") for names, _ in command.args
+            }
+            if command.body:
+                dests.add("body")
+            params = inspect.signature(command.func).parameters
+            required = {k for k, p in params.items() if p.default is p.empty}
+            with self.subTest(name):
+                self.assertEqual(dests - set(params), set())
+                self.assertEqual(required - dests, set())
 
 
 class MainTest(unittest.TestCase):
