@@ -33,7 +33,8 @@ Invoke `plan-issue`.
 
 The change has a GitHub issue.
 
-Invoke `orchestrator`.
+- If the issue has sub-issues, use the first one that isn't closed or in progress.
+- Invoke `orchestrator` with the issue.
 
 ### Run a PR
 
