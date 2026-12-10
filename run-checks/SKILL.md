@@ -18,6 +18,7 @@ description: Run a branch's checks and fix what fails, in CI if the repo has it,
 3. Watch CI
    - Run `<ops> watch-checks` in the background and wait for it to finish. It prints each run's conclusion and exits non-zero if any failed or none succeeded.
    - If every check passes, stop here.
+   - If it found no runs, or none succeeded but none failed, stop and report its output: there's no failed run to fix.
 
 4. Fix Failures
    - Read the failed run's log with `<ops> failed-log <run id>`.
