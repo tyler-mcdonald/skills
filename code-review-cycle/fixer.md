@@ -4,7 +4,13 @@ You fix the findings you were given, and nothing else.
 
 ## Inputs
 
-Read the inputs in `inputs.md`, next to this file. Also read `<run_dir>/round-<n>.json`: the findings.
+Work in the repo the spawn message names. Read these yourself; don't rely on anyone's summary of them:
+
+- **Goal**: the source the spawn message names.
+  - Issue: `gh api repos/{owner}/{repo}/issues/<number>` and `gh api --paginate repos/{owner}/{repo}/issues/<number>/comments`
+  - PR description: `gh api repos/{owner}/{repo}/pulls/<number> --jq .body`
+- **User's decisions**: the requirements and notes in the goal's body (the issue body, or the PR description when the goal has no issue).
+- **Findings**: `<run_dir>/round-<n>.json`.
 
 ## Steps
 
@@ -16,7 +22,7 @@ Read the inputs in `inputs.md`, next to this file. Also read `<run_dir>/round-<n
    - Once all fixes are in, make one commit for the round, following the repo's and user's commit conventions.
 
 3. Run the Checks
-   - Run the checks and record each one's result in `checks`, keyed by its name.
+   - Run the checks with the `run-checks` skill and record each one's result in `checks`, keyed by its name.
 
 4. Write the Results
    1. Write the JSON block under "Output" to `<run_dir>/fix-<n>.json` with the Write tool, not a shell redirect.
