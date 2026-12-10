@@ -30,7 +30,6 @@ You are the coordinator.
       2. A PR description that states the goal and what "done" means.
    2. Record it as `goal_source` (`"#142"`, or `"PR #141 description"`).
    3. If neither exists, stop before reviewing: `needs_grounding`. Report what you checked and ask the caller to link an issue or describe the goal. Never derive the goal from the diff or commit messages.
-   4. If the caller asks you to draft the issue, follow "Goal edits".
 
 2. Set Up Run
    1. Set the target to the argument (PR number or branch) if given, otherwise the current branch. The base is the default branch. The repo dir is the path of the checkout you're in.
@@ -66,14 +65,11 @@ You are the coordinator.
 
 ## Goal edits
 
-- When the caller makes a ruling in chat, write it into the goal's body yourself:
-  - Write it as a requirement if it changes what the change must do, otherwise as a note.
-  - Edit any bullet it replaces.
-  - Write only what the caller approved.
-- When the caller asks you to draft the issue:
-  - State acceptance criteria as outcomes ("prod can't boot local settings"), not mechanisms ("every error names the variable").
-  - List anything extra under out of scope.
-  - Get the caller's approval before creating it.
+When the caller makes a ruling in chat, write it into the goal's body yourself:
+
+- Write it as a requirement if it changes what the change must do, otherwise as a note.
+- Edit any bullet it replaces.
+- Write only what the caller approved.
 
 ## Spawn messages
 
