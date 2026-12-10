@@ -38,18 +38,17 @@ You are the coordinator.
 
 3. Run Review Round
 
-   Max 3 rounds.
-
    1. Pick the mode: `full` for round 1. For later rounds, `verify` if the previous round scored 4 or 5, otherwise `full`.
    2. Spawn a fresh subagent with the reviewer message: Opus for `full`, Sonnet for `verify`.
    3. When it returns, read `round-<n>.json`.
 
 4. Check Stop Rules
-   - Stop at the first rule that matches:
-     1. `score_5`: the score is 5 and every `fix: true` finding is escalated (or there are none).
-     2. `max_rounds`: this was round 3.
-     3. `needs_decision`: every `fix: true` finding matches, by root cause, an escalation in an earlier `fix-<n>.json`. The caller rules on them, you record each ruling as "Goal edits" describes, then the cycle re-runs.
-   - Otherwise continue to "Run Fix Round". The loop always ends on a review of the latest code, so the final score reflects the last fix.
+
+   Stop at the first rule that matches, otherwise continue to "Run Fix Round". The loop always ends on a review of the latest code, so the final score reflects the last fix.
+
+   1. `score_5`: the score is 5. Unscored findings never start a fix round on their own.
+   2. `max_rounds`: this was round 3.
+   3. `needs_decision`: no `fix: true` finding is left to fix, because each matches, by root cause, an escalation in an earlier `fix-<n>.json`. The decisions are those escalations and any `failing_checks`. After the caller rules on them, record each ruling as "Goal edits" describes, clear the run directory, and start over from step 1.
 
 5. Run Fix Round
    1. Spawn a separate fresh Opus subagent with the fixer message, passing the ids of `fix: true` findings that aren't escalated.
