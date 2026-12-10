@@ -109,10 +109,10 @@ def trigger_bot_review(pr, repo, root):
     """Trigger the bot, mark the PR ready for review, and wait for the result."""
     bot = pick_bot(root)
     if bot is None:
-        github_ops.mark_ready(pr, repo)
+        github_ops.mark_ready(pr, repo=repo)
         return "none"
     comment_id = trigger(pr, repo, bot)
-    github_ops.mark_ready(pr, repo)
+    github_ops.mark_ready(pr, repo=repo)
     done = poll(
         lambda: review_done(repo, comment_id, bot),
         REVIEW_TIMEOUT_SECONDS,

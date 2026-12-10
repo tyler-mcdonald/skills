@@ -45,7 +45,7 @@ class WatchChecksTest(unittest.TestCase):
             ci, "gh", side_effect=self.outputs("completed", "success")
         ):
             self.assertEqual(
-                ci.watch_checks("abc"),
+                ci.watch_checks(sha="abc"),
                 [{"id": 1, "name": "ci", "conclusion": "success"}],
             )
 
@@ -54,4 +54,4 @@ class WatchChecksTest(unittest.TestCase):
             mock.patch.object(ci, "gh", side_effect=self.outputs("in_progress", "")),
             self.assertRaises(OpsError),
         ):
-            ci.watch_checks("abc")
+            ci.watch_checks(sha="abc")

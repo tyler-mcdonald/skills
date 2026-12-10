@@ -143,13 +143,13 @@ def thread_output(t):
     }
 
 
-def review_threads(number, repo=None):
+def review_threads(number: int, *, repo=None):
     """A PR's unresolved review threads whose last reply isn't from Claude."""
     fetch = cloud_threads if in_cloud() else graphql_threads
     return [thread_output(t) for t in fetch(number, repo) if needs_reply(t)]
 
 
-def reply(number, comment_id, body, repo=None):
+def reply(number: int, comment_id: int, *, body, repo=None) -> None:
     """Reply in the review thread that starts with the comment."""
     path = f"{repo_path(repo)}/pulls/{number}/comments/{comment_id}/replies"
     api(path, *fields(body=body))

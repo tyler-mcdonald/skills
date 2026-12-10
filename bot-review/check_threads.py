@@ -21,5 +21,7 @@ if __name__ == "__main__":
     pr = int(sys.argv[1])
     bot = sys.argv[2].removesuffix("[bot]")
     repo = sys.argv[3] if len(sys.argv) > 3 else None
-    json.dump(unhandled_threads(github_ops.review_threads(pr, repo), bot), sys.stdout)
+    json.dump(
+        unhandled_threads(github_ops.review_threads(pr, repo=repo), bot), sys.stdout
+    )
     print()

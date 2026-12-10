@@ -1,26 +1,97 @@
-import inspect
+import contextlib
+import io
 import os
 import subprocess
 import unittest
 from unittest import mock
 
 import github_ops as ops
-from _github import client, issues, threads
+from _github import ci, client, issues, pulls, threads
 
 
-class CommandsTest(unittest.TestCase):
-    def test_arguments_match_function_parameters(self):
-        for name, command in ops.COMMANDS.items():
-            dests = {
-                names[0].lstrip("-").replace("-", "_") for names, _ in command.args
-            }
-            if command.body:
-                dests.add("body")
-            params = inspect.signature(command.func).parameters
-            required = {k for k, p in params.items() if p.default is p.empty}
-            with self.subTest(name):
-                self.assertEqual(dests - set(params), set())
-                self.assertEqual(required - dests, set())
+class ArgumentsTest(unittest.TestCase):
+    def parse(self, *argv):
+        """The parsed arguments, without the command name."""
+        values = vars(ops.parser().parse_args(argv))
+        del values["command"]
+        return values
+
+    def test_positionals_options_and_flags(self):
+        self.assertEqual(
+            self.parse("edit-pr", "12", "--title", "t", "--repo", "o/r"),
+            {
+                "number": 12,
+                "title": "t",
+                "body": None,
+                "body_file": None,
+                "base": None,
+                "repo": "o/r",
+            },
+        )
+        self.assertEqual(
+            self.parse("create-pr", "--title", "t", "--body", "b", "--base", "m")[
+                "draft"
+            ],
+            False,
+        )
+        self.assertEqual(
+            self.parse(
+                "create-pr", "--title", "t", "--body", "b", "--base", "m", "--draft"
+            )["draft"],
+            True,
+        )
+        self.assertEqual(
+            self.parse("reply", "3", "4", "--body", "b"),
+            {
+                "number": 3,
+                "comment_id": 4,
+                "body": "b",
+                "body_file": None,
+                "repo": None,
+            },
+        )
+        self.assertEqual(
+            self.parse("ensure-label", "planned", "--color", "c"),
+            {"name": "planned", "color": "c", "description": None, "repo": None},
+        )
+
+    def test_optional_positional(self):
+        self.assertEqual(self.parse("pr")["number"], None)
+        self.assertEqual(self.parse("pr", "--branch", "x")["branch"], "x")
+
+    def test_required_option_and_body(self):
+        for argv in (["create-issue", "--body", "b"], ["create-issue", "--title", "t"]):
+            with (
+                self.subTest(argv),
+                mock.patch("sys.stderr"),
+                self.assertRaises(SystemExit) as exit,
+            ):
+                ops.parser().parse_args(argv)
+            self.assertEqual(exit.exception.code, 2)
+
+
+class OutputTest(unittest.TestCase):
+    def run_main(self, *argv):
+        """Stdout and exit code of the command."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as exit:
+            ops.main(argv)
+        return out.getvalue(), exit.exception.code
+
+    def test_json_including_null(self):
+        with (
+            mock.patch.object(pulls, "git", return_value="feat"),
+            mock.patch.object(pulls, "api", return_value=[]),
+        ):
+            self.assertEqual(self.run_main("pr"), ("null\n", 0))
+
+    def test_nothing_for_actions(self):
+        with mock.patch.object(pulls, "api", return_value=None):
+            self.assertEqual(self.run_main("edit-pr", "3", "--title", "t"), ("", 0))
+
+    def test_text(self):
+        with mock.patch.object(ci, "gh", return_value="log\n"):
+            self.assertEqual(self.run_main("failed-log", "5"), ("log\n", 0))
 
 
 class MainTest(unittest.TestCase):

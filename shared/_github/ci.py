@@ -16,7 +16,7 @@ def commit_runs(sha, repo=None):
     return [run["databaseId"] for run in json.loads(out)]
 
 
-def watch_checks(sha=None, repo=None):
+def watch_checks(*, sha=None, repo=None):
     """Wait for a commit's CI runs to finish; each run's name and conclusion."""
     sha = sha or git("rev-parse", "HEAD")
     deadline = time.monotonic() + RUNS_WAIT_SECONDS
@@ -49,7 +49,7 @@ def checks_exit_code(results):
     return 0 if conclusions <= PASSING and "success" in conclusions else 1
 
 
-def failed_log(run_id, repo=None):
+def failed_log(run_id: int, *, repo=None) -> str:
     """The log of a CI run's failed steps."""
     return gh(
         "run", "view", str(run_id), "--log-failed", *repo_flags(repo), timeout=None

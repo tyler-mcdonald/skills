@@ -48,7 +48,7 @@ def pr_summary(pr):
     }
 
 
-def get_pr(number=None, repo=None, branch=None):
+def get_pr(number: int | None = None, *, repo=None, branch=None):
     """A PR, or a branch's open PR when no number is given; None if none."""
     if number is None:
         branch = branch or git("branch", "--show-current")
@@ -67,13 +67,13 @@ def issue_prs(ref):
     """The open PRs whose body closes the issue."""
     repo, n = parse_ref(ref)
     return [
-        get_pr(pr["number"], repo)
+        get_pr(pr["number"], repo=repo)
         for pr in api_list(f"{repo_path(repo)}/pulls?state=open&per_page=100")
         if n in closed_issues(pr["body"], pr["base"]["repo"]["full_name"])
     ]
 
 
-def create_pr(title, body, base, head=None, draft=False, repo=None):
+def create_pr(*, title, body, base, head=None, draft=False, repo=None):
     """Open a PR; its number and URL."""
     head = head or git("branch", "--show-current")
     args = fields(title=title, body=body, base=base, head=head)
@@ -83,13 +83,13 @@ def create_pr(title, body, base, head=None, draft=False, repo=None):
     return {"number": pr["number"], "url": pr["html_url"]}
 
 
-def edit_pr(number, title=None, body=None, base=None, repo=None):
+def edit_pr(number: int, *, title=None, body=None, base=None, repo=None) -> None:
     """Change a PR's title, body, or base."""
     args = fields(title=title, body=body, base=base)
     api(f"{repo_path(repo)}/pulls/{number}", "-X", "PATCH", *args)
 
 
-def mark_ready(number, repo=None):
+def mark_ready(number: int, *, repo=None) -> None:
     """Mark a draft PR ready for review."""
     if in_cloud():
         gh(

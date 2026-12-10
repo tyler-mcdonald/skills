@@ -91,7 +91,7 @@ class MarkReadyTest(unittest.TestCase):
             mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": "true"}),
             mock.patch.object(pulls, "gh", return_value="not json") as gh,
         ):
-            pulls.mark_ready(3, "o/r")
+            pulls.mark_ready(3, repo="o/r")
         gh.assert_called_once_with(
             "api", "repos/o/r/pulls/3/ccr/ready_for_review", "-X", "POST"
         )
@@ -99,5 +99,5 @@ class MarkReadyTest(unittest.TestCase):
             mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": ""}),
             mock.patch.object(pulls, "gh") as gh,
         ):
-            pulls.mark_ready(3, "o/r")
+            pulls.mark_ready(3, repo="o/r")
         gh.assert_called_once_with("pr", "ready", "3", "-R", "o/r")

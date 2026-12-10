@@ -25,22 +25,22 @@ def get_issue(ref):
     }
 
 
-def create_issue(title, body, repo=None):
+def create_issue(*, title, body, repo=None):
     """Open an issue; its number and URL."""
     issue = api(f"{repo_path(repo)}/issues", *fields(title=title, body=body))
     return {"number": issue["number"], "url": issue["html_url"]}
 
 
-def edit_issue(ref, title=None, body=None):
+def edit_issue(ref, *, title=None, body=None) -> None:
     """Change an issue's title or body."""
     repo, n = parse_ref(ref)
     api(f"{repo_path(repo)}/issues/{n}", "-X", "PATCH", *fields(title=title, body=body))
 
 
-def add_blocker(ref, blocker_ref):
+def add_blocker(ref, blocker) -> None:
     """Record that the issue is blocked by another one."""
     repo, n = parse_ref(ref)
-    blocker_repo, blocker_n = parse_ref(blocker_ref)
+    blocker_repo, blocker_n = parse_ref(blocker)
     blocker_id = api(f"{repo_path(blocker_repo)}/issues/{blocker_n}")["id"]
     path = f"{repo_path(repo)}/issues/{n}/dependencies/blocked_by"
     api(path, "-F", f"issue_id={blocker_id}")
@@ -61,7 +61,7 @@ def open_blockers(ref):
     ]
 
 
-def ensure_label(name, color=None, description=None, repo=None):
+def ensure_label(name, *, color=None, description=None, repo=None) -> None:
     """Create the label if the repo doesn't have it yet."""
     try:
         api(f"{repo_path(repo)}/labels/{quote(name, safe='')}")
@@ -72,7 +72,7 @@ def ensure_label(name, color=None, description=None, repo=None):
         api(f"{repo_path(repo)}/labels", *label)
 
 
-def add_label(ref, name):
+def add_label(ref, name) -> None:
     """Add a label to an issue or PR."""
     repo, n = parse_ref(ref)
     api(f"{repo_path(repo)}/issues/{n}/labels", "-f", f"labels[]={name}")
