@@ -32,7 +32,7 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
    - Write the plan into the issue with the `manage-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
 
 5. Label it planned
-   - Make sure the repo has the label: `<ops> ensure-label planned --color fdf8e4 --description "Planned and ready to work"`.
+   - Make sure each labeled issue's repo has the label: `<ops> ensure-label planned --color fdf8e4 --description "Planned and ready to work" --repo <owner>/<repo>`.
    - Add it to every issue written in **Write it**, including new sub-issues: `<ops> add-label <ref> planned`.
 
 6. Report and stop
