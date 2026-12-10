@@ -131,11 +131,6 @@ End the report with:
   ],
   "accepted": [{ "finding_id": "F3", "reason": "..." }],
   "beyond_goal": [{ "summary": "...", "follow_up": "..." }],
-  "pre_existing": [],
-  "rounds": [],
-  "stop_reason": null,
-  "escalations": []
+  "pre_existing": []
 }
 ```
-
-The coordinator fills `rounds` (`{ "round", "score", "commit" }`), `stop_reason`, and `escalations` (copied from the `fix-<n>.json` files).

@@ -26,7 +26,7 @@ Work in the repo the spawn message names. Read these yourself; don't rely on any
       - `full`: `<effort> origin/<base>...HEAD`. Never use a local base branch, which may be stale.
       - `verify`: `<effort> <round n-1 head_sha>..<fix commit>`. Keep only findings in that diff or in code it changes the behavior of.
    3. Wait for its completion notification; don't sleep or poll for it.
-   4. If it reports via a findings tool, also include every finding in your reply.
+   4. Use every finding it reports, including any it reports through a findings tool.
 
 2. Check the Goal
    - Mark each acceptance criterion met, unmet, or partly met, with evidence.
@@ -47,4 +47,4 @@ Work in the repo the spawn message names. Read these yourself; don't rely on any
 
 5. Write the Round
    1. Write the rubric's JSON block to `<run_dir>/round-<n>.json` with the Write tool, not a shell redirect.
-   2. Reply in one line: the file written and the score.
+   2. Reply with the file's path.

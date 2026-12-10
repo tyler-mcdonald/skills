@@ -57,15 +57,12 @@ You are the coordinator.
    4. Otherwise go back to "Run Review Round".
 
 6. Report Results
-   1. Fill in `rounds`, `stop_reason`, and `escalations` from the whole run in the last `round-<n>.json`.
-   2. Report to the caller from the run files, without the JSON. Keep it brief:
-      - Goal source, final score, and stop reason.
-      - A summary table with one row per round: score, commit, what changed.
-      - Open escalations, with the decision needed.
-      - Accepted findings.
-      - Beyond-the-goal findings, with their follow-ups. These are suggestions for the caller's review: never file issues for them or fix them.
-      - Pre-existing issues.
-      - The PR's full URL, last.
+   - Report to the caller from the run files and the stop reason, without the JSON. Keep it brief:
+     1. One line: goal source, final score, and stop reason.
+     2. A table with one row per round: score, commit, what changed.
+     3. Open escalations from the `fix-<n>.json` files and any `failing_checks`, with the decision needed.
+     4. Every other finding from any round that wasn't fixed, listed once, grouped as still open, beyond the goal (with their follow-ups), nits, and pre-existing. Never file issues for them or fix them.
+     5. The PR's full URL, last.
 
 ## Goal edits
 

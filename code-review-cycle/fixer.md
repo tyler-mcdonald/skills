@@ -26,7 +26,7 @@ Work in the repo the spawn message names. Read these yourself; don't rely on any
 
 4. Write the Results
    1. Write the JSON block under "Output" to `<run_dir>/fix-<n>.json` with the Write tool, not a shell redirect.
-   2. Reply in one line: the file written, each finding id → status, and the commit SHA.
+   2. Reply with the file's path.
 
 ## Fix rules
 
