@@ -161,6 +161,7 @@ class IssuePrsTest(unittest.TestCase):
 
 class ChecksTest(unittest.TestCase):
     def test_exit_code(self):
+        self.assertEqual(ops.checks_exit_code([{"conclusion": "success"}]), 0)
         self.assertEqual(
             ops.checks_exit_code(
                 [{"conclusion": "success"}, {"conclusion": "skipped"}]
@@ -176,6 +177,7 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual(ops.checks_exit_code([{"conclusion": ""}]), 1)
 
     def test_fails_when_no_run_succeeded(self):
+        self.assertEqual(ops.checks_exit_code([{"conclusion": "skipped"}]), 1)
         self.assertEqual(
             ops.checks_exit_code(
                 [{"conclusion": "skipped"}, {"conclusion": "neutral"}]
