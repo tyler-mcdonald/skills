@@ -392,36 +392,36 @@ def cloud_threads(number, repo):
     return threads
 
 
-def threads_to_handle(threads):
-    """Unresolved threads whose last reply isn't from Claude."""
-    for t in threads:
-        if t["resolved"] or not t["comments"]:
-            continue
-        if is_claude(t["last"]):
-            continue
-        last = t["last"] or {}
-        yield {
-            "path": t["path"],
-            "line": t["line"],
-            "last": {"author": last.get("login"), "bot": last.get("bot", False)},
-            "comments": [
-                {
-                    "id": c["id"],
-                    "author": (c["author"] or {}).get("login"),
-                    "bot": bool(c["author"])
-                    and c["author"]["bot"]
-                    and not is_claude(c["author"]),
-                    "body": c["body"],
-                }
-                for c in t["comments"]
-            ],
-        }
+def needs_reply(t):
+    """Whether a thread is unresolved and its last reply isn't from Claude."""
+    return not t["resolved"] and bool(t["comments"]) and not is_claude(t["last"])
+
+
+def thread_output(t):
+    """A thread as the `threads` command prints it."""
+    last = t["last"] or {}
+    return {
+        "path": t["path"],
+        "line": t["line"],
+        "last": {"author": last.get("login"), "bot": last.get("bot", False)},
+        "comments": [
+            {
+                "id": c["id"],
+                "author": (c["author"] or {}).get("login"),
+                "bot": bool(c["author"])
+                and c["author"]["bot"]
+                and not is_claude(c["author"]),
+                "body": c["body"],
+            }
+            for c in t["comments"]
+        ],
+    }
 
 
 def review_threads(number, repo=None):
     """A PR's unresolved review threads whose last reply isn't from Claude."""
     fetch = cloud_threads if in_cloud() else graphql_threads
-    return list(threads_to_handle(fetch(number, repo)))
+    return [thread_output(t) for t in fetch(number, repo) if needs_reply(t)]
 
 
 def reply(number, comment_id, body, repo=None):

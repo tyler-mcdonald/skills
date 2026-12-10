@@ -85,7 +85,7 @@ class ClosedIssuesTest(unittest.TestCase):
 
 class ThreadsToHandleTest(unittest.TestCase):
     def handle(self, *threads):
-        return list(ops.threads_to_handle(threads))
+        return [ops.thread_output(t) for t in threads if ops.needs_reply(t)]
 
     def test_keeps_thread_last_answered_by_someone_else(self):
         [result] = self.handle(thread(BOT, PERSON))
