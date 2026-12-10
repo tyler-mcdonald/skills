@@ -22,7 +22,7 @@ Work in the repo the spawn message names. Read these yourself; don't rely on any
    - Once all fixes are in, make one commit for the round, following the repo's and user's commit conventions.
 
 3. Run the Checks
-   - Run the checks with the `run-checks` skill and record each one's result in `checks`, keyed by its name.
+   - Invoke the `run-checks` skill. List each check that still fails afterward, or that didn't run or finish, in `failing_checks`.
 
 4. Write the Results
    1. Write the JSON block under "Output" to `<run_dir>/fix-<n>.json` with the Write tool, not a shell redirect.
@@ -56,7 +56,7 @@ Escalate instead of fixing when:
 {
   "results": [{ "finding_id": "F1", "status": "fixed | escalated | not_reproducible", "note": "..." }],
   "commit": "<HEAD sha after the checks, or null>",
-  "checks": { "tests": "pass", "lint": "pass", "typecheck": "pass" },
+  "failing_checks": [],
   "escalations": [{ "finding_id": "F2", "decision_needed": "..." }]
 }
 ```

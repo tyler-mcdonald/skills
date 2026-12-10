@@ -20,11 +20,7 @@ Work in the repo the spawn message names. Read these yourself; don't rely on any
 
 ## Steps
 
-1. Record the Checks
-   - Round 1: skip the checks; they run right before the review.
-   - From round 2 on: record `fix-<n-1>.json`'s `checks` as this round's results. Don't run them yourself.
-
-2. Run Code Review
+1. Run Code Review
    1. Run `git fetch origin`.
    2. Invoke the `code-review` skill (no `--fix`, no `--comment`) with the mode's args:
       - `full`: `<effort> origin/<base>...HEAD`. Never use a local base branch, which may be stale.
@@ -32,23 +28,23 @@ Work in the repo the spawn message names. Read these yourself; don't rely on any
    3. Wait for its completion notification; don't sleep or poll for it.
    4. If it reports via a findings tool, also include every finding in your reply.
 
-3. Check the Goal
+2. Check the Goal
    - Mark each acceptance criterion met, unmet, or partly met, with evidence.
    - `code-review` already reads the full diff, so don't print it yourself. Use `git diff --stat origin/<base>...HEAD` and read only the files you need.
    - In `verify` mode, re-check only the criteria the fix commit could affect, and carry the rest forward from `round-<n-1>.json`.
    - Report code the diff adds that no criterion needs as scope creep.
    - From round 2 on, also run `git show <commit>` for `fix-<n-1>.json`'s `commit`. Report any change in it that none of the findings it marks `fixed` needed as scope creep.
 
-4. Check Previous Findings
+3. Check Previous Findings
    - Skip this in `full` mode.
    - Check each `fix: true` finding from `round-<n-1>.json`:
      - Drop it if it's `fixed` in `fix-<n-1>.json` and its root cause is resolved in the fix commit.
      - Otherwise carry it forward unchanged.
 
-5. Score the Findings
+4. Score the Findings
    - Apply `rubric.md`, next to this file, exactly: sort findings by kind, merge shared root causes, assign verdicts, answer the severity questions, and compute the score.
    - In `verify` mode, score the carried-forward findings plus the new ones.
 
-6. Write the Round
+5. Write the Round
    1. Write the rubric's JSON block to `<run_dir>/round-<n>.json` with the Write tool, not a shell redirect.
    2. Reply in one line: the file written and the score.
