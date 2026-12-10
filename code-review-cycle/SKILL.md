@@ -5,19 +5,12 @@ description: Score a branch for merge-readiness and fix its review findings unti
 
 A harness around `/code-review`. It doesn't change how the review finds issues. It adds a goal to review against, a deterministic score, a fix loop, and stop rules.
 
-## Files
-
-- `reviewer.md`: the reviewer subagent's instructions.
-- `fixer.md`: the fixer subagent's instructions.
-- `inputs.md`: what both subagents read first, including the user's decisions.
-- `rubric.md`: how findings are scored, and which ones are fixed (`"fix": true`).
-
 ## Coordinator rules
 
 You are the coordinator.
 
 - Never review or fix code yourself. Every review and every fix runs in its own fresh subagent, so no agent grades its own work.
-- Never summarize, reword, or add to anything that passes between agents. Everything travels as files in the run directory, and subagents read the goal, decisions, and findings from their sources themselves.
+- Fill in only the spawn messages' parameters and add nothing; everything else travels as files in the run directory. Never summarize or reword anything that passes between agents: subagents read the goal, decisions, and findings from their sources themselves.
 - Keep the user's decisions in the goal's body, as "Goal edits" describes, so the goal stays the single source of truth for the change.
 
 ## Run directory
@@ -26,7 +19,6 @@ You are the coordinator.
 
 | File | Written by | Contents |
 |---|---|---|
-| `run.json` | coordinator | `{ "repo_dir", "target", "base", "pr", "effort", "goal_source" }` |
 | `round-<n>.json` | reviewer | The JSON block in `rubric.md` for round `n`. |
 | `fix-<n>.json` | fixer | The JSON block in `fixer.md` for round `n`. |
 
@@ -41,10 +33,9 @@ You are the coordinator.
    4. If the caller asks you to draft the issue, follow "Goal edits".
 
 2. Set Up Run
-   1. Set the target to the argument (PR number or branch) if given, otherwise the current branch. The base is the default branch.
+   1. Set the target to the argument (PR number or branch) if given, otherwise the current branch. The base is the default branch. The repo dir is the path of the checkout you're in.
    2. Set the effort to the one the argument names. If it names none, run `~/.claude/skills/shared/determine_review_effort.py <base>` in the repo and use what it prints (`low`, `medium`, or `high`, from the diff's size). If the script fails, stop before reviewing: `effort_error`, and report its error.
    3. Keep the same effort for every round.
-   4. Write `run.json` with the Write tool, not a shell redirect.
 
 3. Run Review Round
 
@@ -91,12 +82,10 @@ You are the coordinator.
 
 ## Spawn messages
 
-Use these exactly, filling in only their parameters. Add nothing.
-
 Reviewer:
 
-> Read and follow `~/.claude/skills/code-review-cycle/reviewer.md`. Run directory: `<run_dir>`. Round: `<n>`. Mode: `<mode>`.
+> Read and follow `~/.claude/skills/code-review-cycle/reviewer.md`. Repo: `<repo_dir>`. Base: `<base>`. Goal: `<goal_source>`. Effort: `<effort>`. Run directory: `<run_dir>`. Round: `<n>`. Mode: `<mode>`.
 
 Fixer:
 
-> Read and follow `~/.claude/skills/code-review-cycle/fixer.md`. Run directory: `<run_dir>`. Round: `<n>`. Finding ids: `<ids>`.
+> Read and follow `~/.claude/skills/code-review-cycle/fixer.md`. Repo: `<repo_dir>`. Goal: `<goal_source>`. Run directory: `<run_dir>`. Round: `<n>`. Finding ids: `<ids>`.
