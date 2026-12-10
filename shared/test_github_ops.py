@@ -50,9 +50,17 @@ class ParseRefTest(unittest.TestCase):
         self.assertEqual(ops.parse_ref("o/r#12"), ("o/r", 12))
         self.assertEqual(ops.parse_ref("https://github.com/o/r/issues/12"), ("o/r", 12))
         self.assertEqual(ops.parse_ref("https://github.com/o/r/pull/12"), ("o/r", 12))
+        self.assertEqual(
+            ops.parse_ref("https://github.com/o/r/pull/12/files#r1"), ("o/r", 12)
+        )
 
     def test_rejects_other_text(self):
-        for ref in ("abc", "o/r12"):
+        for ref in (
+            "abc",
+            "o/r12",
+            "https://example.com/docs/github.com/o/r/issues/12",
+            "https://github.com/o/r/issues/12x",
+        ):
             with self.assertRaises(ops.OpsError):
                 ops.parse_ref(ref)
 

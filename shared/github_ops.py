@@ -28,7 +28,10 @@ CLOSES = re.compile(
     re.IGNORECASE,
 )
 REF = re.compile(r"^(?:(?P<repo>[\w.-]+/[\w.-]+)#|#)?(?P<n>\d+)$")
-URL = re.compile(r"github\.com/(?P<repo>[\w.-]+/[\w.-]+)/(?:issues|pull)/(?P<n>\d+)")
+URL = re.compile(
+    r"^https://github\.com/(?P<repo>[\w.-]+/[\w.-]+)/(?:issues|pull)/(?P<n>\d+)"
+    r"(?:[/?#].*)?$"
+)
 THREADS_QUERY = """
 query($owner: String!, $repo: String!, $pr: Int!) {
   repository(owner: $owner, name: $repo) {
@@ -115,7 +118,8 @@ def api_list(path):
 
 def parse_ref(ref):
     """(repo or None, number) of an issue or PR reference."""
-    match = URL.search(ref) or REF.match(ref.strip())
+    ref = ref.strip()
+    match = URL.match(ref) or REF.match(ref)
     if not match:
         raise OpsError(f"not an issue reference: {ref}")
     return match["repo"], int(match["n"])
