@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest import mock
 
@@ -119,4 +120,47 @@ class FetchThreadsTest(unittest.TestCase):
         self.assertEqual(
             [(c["id"], c["author"]) for c in t["comments"]], [(1, PERSON), (2, CLAUDE)]
         )
+        self.assertEqual(t["last"], CLAUDE)
+
+
+class ReviewThreadsTest(unittest.TestCase):
+    def test_routes_by_session(self):
+        for remote, used, unused in (
+            ("true", "cloud_threads", "graphql_threads"),
+            ("", "graphql_threads", "cloud_threads"),
+        ):
+            with (
+                self.subTest(remote=remote),
+                mock.patch.dict(os.environ, {"CLAUDE_CODE_REMOTE": remote}),
+                mock.patch.object(threads, used, return_value=[thread(BOT)]) as hit,
+                mock.patch.object(threads, unused) as miss,
+            ):
+                [result] = threads.review_threads(9, repo="o/r")
+                hit.assert_called_once_with(9, "o/r")
+                miss.assert_not_called()
+            self.assertEqual(result["comments"][0]["author"], "coderabbitai")
+
+    def test_cloud_last_is_newest_fetched_comment(self):
+        comments = [
+            {
+                "id": 1,
+                "created_at": "2026-01-01",
+                "user": {"login": "coderabbitai[bot]", "type": "Bot"},
+                "body": "a",
+            },
+            {
+                "id": 2,
+                "created_at": "2026-01-02",
+                "user": {"login": "claude[bot]", "type": "Bot"},
+                "body": "b",
+            },
+        ]
+        fetched = [
+            {"resolved": False, "path": "a.py", "line": 3, "comment_ids": [1, 2, 3]}
+        ]
+        with (
+            mock.patch.object(threads, "api_list", return_value=comments),
+            mock.patch.object(threads, "api", return_value=fetched),
+        ):
+            [t] = threads.cloud_threads(9, "o/r")
         self.assertEqual(t["last"], CLAUDE)
