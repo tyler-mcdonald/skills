@@ -12,8 +12,8 @@ You review one round. Do not edit files, commit, or push.
 Work in the repo the spawn message names. Read these yourself; don't rely on anyone's summary of them:
 
 - **Goal**: the source the spawn message names. Its acceptance criteria and out-of-scope list are what you review against.
-  - Issue: `gh api repos/{owner}/{repo}/issues/<number>` and `gh api --paginate repos/{owner}/{repo}/issues/<number>/comments`
-  - PR description: `gh api repos/{owner}/{repo}/pulls/<number> --jq .body`
+  - Issue: `~/.claude/skills/shared/github_ops.py issue <number>`
+  - PR description: the `body` from `~/.claude/skills/shared/github_ops.py pr <number>`
 - **User's decisions**: the requirements and notes in the goal's body (the issue body, or the PR description when the goal has no issue).
 - From round 2 on, `<run_dir>/fix-<n-1>.json`: the previous fix round.
 - In `verify` mode, `<run_dir>/round-<n-1>.json`: the previous review round.

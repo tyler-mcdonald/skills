@@ -3,6 +3,8 @@ name: code-review-cycle
 description: Score a branch for merge-readiness and fix its review findings until it's ready to merge. Use when asked to score, grade, or rank a code review, or to review-and-fix a branch until it's ready to merge.
 ---
 
+`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
+
 A harness around `/code-review`. It doesn't change how the review finds issues. It adds a goal to review against, a deterministic score, a fix loop, and stop rules.
 
 ## Coordinator rules
@@ -26,7 +28,7 @@ You are the coordinator.
 
 1. Find the Goal
    1. Find the source of the goal. Don't read it for meaning, just confirm it exists. Use the first one that exists:
-      1. The issue linked to the target's PR (`gh api repos/{owner}/{repo}/pulls/<n>`, or `gh api "repos/{owner}/{repo}/pulls?head={owner}:<branch>&state=open"` for a branch): `Closes/Fixes/Resolves #N` in its body.
+      1. The issue the target's PR closes: `closes` from `<ops> pr <n>`, or `<ops> pr --branch <branch>` for a branch.
       2. A PR description that states the goal and what "done" means.
    2. Record it as `goal_source` (`"#142"`, or `"PR #141 description"`).
    3. If neither exists, stop before reviewing: `needs_grounding`. Report what you checked and ask the caller to link an issue or describe the goal. Never derive the goal from the diff or commit messages.

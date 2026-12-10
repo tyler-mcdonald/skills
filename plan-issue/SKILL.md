@@ -3,12 +3,14 @@ name: plan-issue
 description: Plan a GitHub issue and write the plan into it, without implementing it. Use when an issue needs planning (asked for or no requirements), to put a plan agreed in chat into an issue, or to split an issue into sub-issues.
 ---
 
+`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
+
 Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent implements it from there.
 
 ## Steps
 
 1. Get the issue
-   - If there is one, fetch it and its comments (`gh api repos/<owner>/<repo>/issues/<n>` and `gh api --paginate repos/<owner>/<repo>/issues/<n>/comments`; a bare number uses `{owner}/{repo}`) and confirm its number and title with the user in one line.
+   - If there is one, fetch it with its comments (`<ops> issue <ref>`) and confirm its number and title with the user in one line.
    - If there isn't, **Write it** creates it.
 
 2. Agree on a plan
@@ -31,8 +33,8 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
    - Write the plan into the issue with the `manage-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
 
 5. Label it planned
-   - If the repo has no `planned` label (`gh api repos/{owner}/{repo}/labels/planned` returns 404), create it: `gh api repos/{owner}/{repo}/labels -f name=planned -f color=fdf8e4 -f description="Planned and ready to work"`.
-   - Add it to every issue written in **Write it**, including new sub-issues: `gh api repos/{owner}/{repo}/issues/<n>/labels -f "labels[]=planned"`.
+   - Make sure each labeled issue's repo has the label: `<ops> ensure-label planned --color fdf8e4 --description "Planned and ready to work" --repo <owner>/<repo>`.
+   - Add it to every issue written in **Write it**, including new sub-issues: `<ops> add-label <ref> planned`.
 
 6. Report and stop
    - Give the issue URL.
@@ -55,4 +57,4 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
 
 ## Rules
 
-- If a `gh` command fails, show the exact error instead of retrying blindly or guessing a workaround.
+- If a GitHub command fails, show the exact error instead of retrying blindly or guessing a workaround.

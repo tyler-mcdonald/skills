@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-import json
-import os
 import re
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
+import github_ops
 
 BOTS = [
     {
@@ -20,18 +21,6 @@ BOX_TIMEOUT_SECONDS = 2 * 60
 BOX_POLL_SECONDS = 10
 REVIEW_TIMEOUT_SECONDS = 15 * 60
 REVIEW_POLL_SECONDS = 60
-GH_TIMEOUT_SECONDS = 30
-
-
-def gh(*args):
-    """Stdout of a gh command; raises if it fails or hangs."""
-    return subprocess.run(
-        ["gh", *args],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=GH_TIMEOUT_SECONDS,
-    ).stdout
 
 
 def repo_root():
@@ -71,18 +60,6 @@ def find_box(comments, bot):
     return None
 
 
-def fetch_comments(pr, repo):
-    """All of the PR's conversation comments, excluding inline review comments."""
-    path = f"repos/{repo}/issues/{pr}/comments"
-    out = gh("api", "--paginate", path, "--jq", ".[]")
-    return [json.loads(line) for line in out.splitlines() if line]
-
-
-def fetch_comment(repo, comment_id):
-    """Current state of one PR conversation comment."""
-    return json.loads(gh("api", f"repos/{repo}/issues/comments/{comment_id}"))
-
-
 def poll(check, timeout, interval):
     """Run check until it returns truthy or timeout passes; None on timeout."""
     deadline = time.monotonic() + timeout
@@ -112,44 +89,30 @@ def poll(check, timeout, interval):
 def trigger(pr, repo, bot):
     """Tick the bot's trigger box and return the ticked comment's id."""
     found = poll(
-        lambda: find_box(fetch_comments(pr, repo), bot),
+        lambda: find_box(github_ops.pr_comments(pr, repo), bot),
         BOX_TIMEOUT_SECONDS,
         BOX_POLL_SECONDS,
     )
     if found is None:
         sys.exit(f"no {bot['box']!r} box found in {bot['login']}'s comments")
     comment_id, body = found
-    path = f"repos/{repo}/issues/comments/{comment_id}"
-    gh("api", "-X", "PATCH", path, "-f", f"body={body}")
+    github_ops.edit_comment(comment_id, body, repo)
     return comment_id
 
 
 def review_done(repo, comment_id, bot):
     """Whether the ticked comment now holds the bot's done marker."""
-    return bot["done"] in fetch_comment(repo, comment_id)["body"]
-
-
-def in_cloud():
-    """Whether this is a Claude Code cloud session, where GraphQL is blocked."""
-    return os.environ.get("CLAUDE_CODE_REMOTE") == "true"
-
-
-def mark_ready(pr, repo):
-    """Mark the PR ready, using the cloud-only route in a cloud session."""
-    if in_cloud():
-        gh("api", "-X", "POST", f"repos/{repo}/pulls/{pr}/ccr/ready_for_review")
-    else:
-        gh("pr", "ready", pr, "-R", repo)
+    return bot["done"] in github_ops.get_comment(comment_id, repo)["body"]
 
 
 def trigger_bot_review(pr, repo, root):
     """Trigger the bot, mark the PR ready for review, and wait for the result."""
     bot = pick_bot(root)
     if bot is None:
-        mark_ready(pr, repo)
+        github_ops.mark_ready(pr, repo=repo)
         return "none"
     comment_id = trigger(pr, repo, bot)
-    mark_ready(pr, repo)
+    github_ops.mark_ready(pr, repo=repo)
     done = poll(
         lambda: review_done(repo, comment_id, bot),
         REVIEW_TIMEOUT_SECONDS,

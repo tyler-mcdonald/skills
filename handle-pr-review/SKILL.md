@@ -4,10 +4,12 @@ description: Address and reply to PR review comments, from people or review bots
 context: fork
 ---
 
+`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
+
 ## Steps
 
 1. Find the PR
-   - Use the argument (number or URL) if given, otherwise the current branch's open PR (`gh api "repos/{owner}/{repo}/pulls?head={owner}:{branch}&state=open"`).
+   - Use the argument (number or URL) if given, otherwise the current branch's open PR (`<ops> pr`).
    - Note its number `<n>` and `<owner>/<repo>` from its URL.
    - Pull the branch.
    - Invoke `sync-branch`. Keep going if it reports `Needs Decision`.
@@ -16,7 +18,7 @@ context: fork
    - Fetch the unresolved threads not last replied to by Claude. This is the whole input, so don't fetch the full comment list.
 
      ```sh
-     ~/.claude/skills/handle-pr-review/fetch_threads.py <n> <owner>/<repo>
+     <ops> threads <n> --repo <owner>/<repo>
      ```
 
    - If the user names a reviewer (e.g. a review bot), only handle that reviewer's threads.
@@ -32,7 +34,7 @@ context: fork
 4. Commit and push
    - Commit by concern as you go, generally one commit per review change.
    - Push once all changes are in. Skip the push if you made no commits.
-   - After pushing, if the PR title no longer describes the diff, update it with `gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -f title="<title>"`, following the `open-pr` skill's title rules. Leave an accurate title alone.
+   - After pushing, if the PR title no longer describes the diff, update it with `<ops> edit-pr <n> --title "<title>" --repo <owner>/<repo>`, following the `open-pr` skill's title rules. Leave an accurate title alone.
 
 5. Reply
    - Reply briefly in every thread you handled, whether or not you changed code.
@@ -40,7 +42,7 @@ context: fork
    - `<comment-id>` is the `id` of the thread's first comment.
 
      ```sh
-     gh api repos/<owner>/<repo>/pulls/<n>/comments/<comment-id>/replies -f body="..."
+     <ops> reply <n> <comment-id> --body "..." --repo <owner>/<repo>
      ```
 
    - Don't resolve the threads.
