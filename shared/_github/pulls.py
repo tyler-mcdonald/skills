@@ -68,7 +68,7 @@ def issue_prs(ref):
     repo, n = parse_ref(ref)
     return [
         get_pr(pr["number"], repo=repo)
-        for pr in api_list(f"{repo_path(repo)}/pulls?state=open&per_page=100")
+        for pr in api_list(f"{repo_path(repo)}/pulls?state=open")
         if n in closed_issues(pr["body"], pr["base"]["repo"]["full_name"])
     ]
 
@@ -104,7 +104,7 @@ def mark_ready(number: int, *, repo=None) -> None:
 
 def pr_comments(number, repo=None):
     """A PR's conversation comments, without inline review comments."""
-    return api_list(f"{repo_path(repo)}/issues/{number}/comments?per_page=100")
+    return api_list(f"{repo_path(repo)}/issues/{number}/comments")
 
 
 def get_comment(comment_id, repo=None):

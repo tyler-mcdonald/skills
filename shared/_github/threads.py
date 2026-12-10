@@ -57,6 +57,12 @@ def graphql_commenter(author):
     return commenter(author.get("login"), author.get("__typename") == "Bot")
 
 
+def rest_commenter(user):
+    """The author of a REST comment."""
+    user = user or {}
+    return commenter(user.get("login"), user.get("type") == "Bot")
+
+
 def graphql_threads(number, repo):
     """A PR's review threads, from GraphQL."""
     owner, name = repo.split("/", 1) if repo else ("{owner}", "{repo}")
@@ -94,7 +100,7 @@ def graphql_threads(number, repo):
 def cloud_threads(number, repo):
     """A PR's review threads, from the cloud session's REST route."""
     path = f"{repo_path(repo)}/pulls/{number}"
-    by_id = {c["id"]: c for c in api_list(f"{path}/comments?per_page=100")}
+    by_id = {c["id"]: c for c in api_list(f"{path}/comments")}
     threads = []
     for t in api(f"{path}/ccr/review_threads"):
         found = sorted(
@@ -102,15 +108,7 @@ def cloud_threads(number, repo):
             key=lambda c: (c["created_at"], c["id"]),
         )
         comments = [
-            comment(
-                c["id"],
-                commenter(
-                    (c["user"] or {}).get("login"),
-                    (c["user"] or {}).get("type") == "Bot",
-                ),
-                c["body"],
-            )
-            for c in found
+            comment(c["id"], rest_commenter(c["user"]), c["body"]) for c in found
         ]
         last = comments[-1]["author"] if comments else None
         threads.append(thread(t["resolved"], t["path"], t["line"], comments, last))

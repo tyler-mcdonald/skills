@@ -68,8 +68,9 @@ def api(path, *args):
 
 
 def api_list(path):
-    """Every item of a paginated REST list."""
-    pages = json.loads(gh("api", "--paginate", "--slurp", path))
+    """Every item of a paginated REST list, fetched 100 per page."""
+    page_size = f"{'&' if '?' in path else '?'}per_page=100"
+    pages = json.loads(gh("api", "--paginate", "--slurp", path + page_size))
     return [item for page in pages for item in page]
 
 
@@ -80,6 +81,12 @@ def parse_ref(ref):
     if not match:
         raise OpsError(f"not an issue reference: {ref}")
     return match["repo"], int(match["n"])
+
+
+def issue_path(ref):
+    """The REST path of an issue or PR reference."""
+    repo, n = parse_ref(ref)
+    return f"{repo_path(repo)}/issues/{n}"
 
 
 def repo_of(item):
