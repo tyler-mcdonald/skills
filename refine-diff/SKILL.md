@@ -33,8 +33,7 @@ To add a check, add a skill with a `Reviewer message` that reports findings with
 
 2. Run the Reviewer
    - Fill in the Reviewer message's placeholders: `<checks>` from `Checks`, and `<skills dir>` as the parent of this skill's base directory.
-   - Spawn one Sonnet subagent with it.
-   - Don't review the diff yourself.
+   - Follow it yourself.
 
 3. Judge Each Finding
    - Check each finding's citation.
