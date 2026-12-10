@@ -327,9 +327,10 @@ class BodyFileTest(unittest.TestCase):
     def test_gh_reads_the_body_file(self):
         with (
             mock.patch.object(ops, "api", return_value=None) as api,
-            self.assertRaises(SystemExit),
+            self.assertRaises(SystemExit) as exit,
         ):
             ops.main(["edit-issue", "o/r#4", "--body-file", "plan.md"])
+        self.assertEqual(exit.exception.code, 0)
         api.assert_called_once_with(
             "repos/o/r/issues/4", "-X", "PATCH", "-F", "body=@plan.md"
         )
