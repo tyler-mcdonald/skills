@@ -36,22 +36,19 @@ Work in the repo the spawn message names. Read these yourself; don't rely on any
    - Mark each acceptance criterion met, unmet, or partly met, with evidence.
    - `code-review` already reads the full diff, so don't print it yourself. Use `git diff --stat origin/<base>...HEAD` and read only the files you need.
    - In `verify` mode, re-check only the criteria the fix commit could affect, and carry the rest forward from `round-<n-1>.json`.
+   - Report code the diff adds that no criterion needs as scope creep.
+   - From round 2 on, also run `git show <commit>` for `fix-<n-1>.json`'s `commit`. Report any change in it that none of the findings it marks `fixed` needed as scope creep.
 
-4. Check Fix Scope
-   - Skip this in round 1.
-   - Compare `git show --stat <commit>` and its diff against the findings `fix-<n-1>.json` claims to fix. Changes none of those findings needed are a scope-creep finding.
-
-5. Check Previous Findings
+4. Check Previous Findings
    - Skip this in `full` mode.
    - Check each `fix: true` finding from `round-<n-1>.json`:
      - Drop it if it's `fixed` in `fix-<n-1>.json` and its root cause is resolved in the fix commit.
      - Otherwise carry it forward unchanged.
 
-6. Score the Findings
+5. Score the Findings
    - Apply `rubric.md`, next to this file, exactly: sort findings by kind, merge shared root causes, assign verdicts, answer the severity questions, and compute the score.
-   - Show the arithmetic.
    - In `verify` mode, score the carried-forward findings plus the new ones.
 
-7. Write the Round
+6. Write the Round
    1. Write the rubric's JSON block to `<run_dir>/round-<n>.json` with the Write tool, not a shell redirect.
-   2. Reply in one line: the file written, the score, and the number of judgment calls.
+   2. Reply in one line: the file written and the score.

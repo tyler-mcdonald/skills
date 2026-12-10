@@ -35,7 +35,6 @@ You are the coordinator.
 2. Set Up Run
    1. Set the target to the argument (PR number or branch) if given, otherwise the current branch. The base is the default branch. The repo dir is the path of the checkout you're in.
    2. Set the effort to the one the argument names. If it names none, run `~/.claude/skills/shared/determine_review_effort.py <base>` in the repo and use what it prints (`low`, `medium`, or `high`, from the diff's size). If the script fails, stop before reviewing: `effort_error`, and report its error.
-   3. Keep the same effort for every round.
 
 3. Run Review Round
 

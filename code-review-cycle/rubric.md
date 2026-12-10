@@ -19,8 +19,8 @@ Anything else is **beyond the goal**: give it a one-line follow-up suggestion.
   - Unmet → **Major**, partly met → **Minor**. Skip the severity questions.
   - Judge each criterion by the outcome it states, not the strictest reading of its wording.
   - Items the goal lists as nice-to-have or out of scope aren't graded.
-- **Scope creep**: code the diff adds that no acceptance criterion needs.
-  - It's one **Minor**, and its fix is to remove that code.
+- **Scope creep**: code the diff adds that no acceptance criterion needs, or a change in a fix commit that none of its fixed findings needed.
+  - It's one **Minor**, and its fix is to undo it.
   - Don't score edge cases inside that code separately; they go away with it.
 - **Duplication**: code the branch adds that duplicates logic, a rule, or a query already elsewhere, or rebuilds something a dependency already provides.
   - It's a **Nit** unless it has a behavioral effect.
@@ -81,8 +81,6 @@ Answer all three for each finding:
 3. Any project check (tests, lint, typecheck, or a CI check) failing → cap at 2.
 4. Clamp to 1–5.
 
-The score has roughly ±1 run-to-run variance because the review doesn't find identical issues every time. Always compare scores taken at the same effort level.
-
 ## Reporting and fixing
 
 This table is the only policy for what gets reported, scored, and fixed. Use the first row that matches, and set `"fix"` on every finding:
@@ -114,7 +112,7 @@ End the report with:
   },
   "score": 4,
   "checks": { "tests": "pass", "lint": "pass", "typecheck": "pass" },
-  "counts": { "blocker": 0, "major": 0, "minor": 2, "nit": 1, "pre_existing": 0 },
+  "counts": { "blocker": 0, "major": 0, "minor": 2, "nit": 1 },
   "findings": [
     {
       "id": "F1",
@@ -128,8 +126,7 @@ End the report with:
       "where": "dev",
       "when": "default",
       "severity": "minor",
-      "fix": true,
-      "judgment_call": null
+      "fix": true
     }
   ],
   "accepted": [{ "finding_id": "F3", "reason": "..." }],
