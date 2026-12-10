@@ -34,7 +34,7 @@ Args: `<skill> [N]`. N defaults to 3. Read-only — never edit the measured skil
    If `~/.claude/skills/skill-cost/baselines/<skill>.md` exists:
 
    - Compare each agent's token types and turns, and the waste signals, against it. Runs vary with the size of the issue, so treat a change under ~30% in one agent as noise.
-   - Note what changed in the skill since the baseline (`git log` in `~/.claude/skills`), and outcome metrics the baseline records (e.g. scores), so a cut that cost quality shows up.
+   - Note what changed in the skill since the baseline (`git log` in a checkout of `tyler-mcdonald/skills`), and outcome metrics the baseline records (e.g. scores), so a cut that cost quality shows up.
 
 6. Report
    - Numbers first: a table of agents × runs (input, cache write, cache read, output, turns), the waste signals, then the comparison. Under 500 words.

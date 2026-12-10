@@ -6,7 +6,7 @@ description: Add, edit, or remove a skill. Use whenever the user wants to add, e
 ## Steps
 
 1. Set Up Worktree
-   - From `~/Projects/skills`, invoke `setup-worktree` with a short title for the change (e.g. "Add update-skill").
+   - From a local checkout of `tyler-mcdonald/skills`, invoke `setup-worktree` with a short title for the change (e.g. "Add update-skill").
    - Stay in that worktree for every step.
 
 2. Edit the Skill
