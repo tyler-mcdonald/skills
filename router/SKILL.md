@@ -7,7 +7,8 @@ description: Route a new chat's first message to the right workflow. Use on the 
 
 [Resolve the repo](#resolve-the-repo), pick one route from the first message, say it in one line, then follow it:
 
-- **Plan an issue** — a new bug report, bug fix, idea, or proposal, or a request to plan an issue: invoke `plan-issue`.
+- **Bug** — a new bug report or bug fix: invoke `plan-issue`, then add the `bug` label to the issue.
+- **Plan an issue** — a new idea or proposal, or a request to plan an issue: invoke `plan-issue`.
 - **Implement an issue** — the change has a GitHub issue: invoke `orchestrator`.
 - **Run a PR** — "run" with a PR URL: invoke `run` to run the app locally from that PR's branch.
 - **Dependency update** — bump a dependency or fix an audit (pip-audit, npm audit, an advisory): invoke `manage-dependencies`.
