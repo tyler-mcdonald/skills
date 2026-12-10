@@ -166,6 +166,14 @@ class ChecksTest(unittest.TestCase):
             1,
         )
         self.assertEqual(ops.checks_exit_code([{"conclusion": ""}]), 1)
+
+    def test_fails_when_no_run_succeeded(self):
+        self.assertEqual(
+            ops.checks_exit_code(
+                [{"conclusion": "skipped"}, {"conclusion": "neutral"}]
+            ),
+            1,
+        )
         with self.assertRaises(ops.OpsError):
             ops.checks_exit_code([])
 

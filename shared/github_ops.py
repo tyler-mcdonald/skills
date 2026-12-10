@@ -481,7 +481,8 @@ def command_of(error):
 def checks_exit_code(results):
     if not results:
         raise OpsError("no CI runs found for the commit")
-    return 0 if all(r["conclusion"] in PASSING for r in results) else 1
+    conclusions = {r["conclusion"] for r in results}
+    return 0 if conclusions <= PASSING and "success" in conclusions else 1
 
 
 def parser():
@@ -629,7 +630,7 @@ def parser():
 
     c = command(
         "watch-checks",
-        "wait for a commit's CI runs; exit 1 if any failed or none ran",
+        "wait for a commit's CI runs; exit 1 if any failed or none succeeded",
         lambda a: watch_checks(a.sha, a.repo),
         "json",
         checks_exit_code,

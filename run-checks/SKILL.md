@@ -16,7 +16,7 @@ description: Run a branch's checks and fix what fails, in CI if the repo has it,
    - If the branch has no PR, open one with the `open-pr` skill.
 
 3. Watch CI
-   - Run `<ops> watch-checks` in the background and wait for it to finish. It prints each run's conclusion and exits non-zero if any failed or none ran.
+   - Run `<ops> watch-checks` in the background and wait for it to finish. It prints each run's conclusion and exits non-zero if any failed or none succeeded.
    - If every check passes, stop here.
 
 4. Fix Failures
