@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest import mock
 
-from _github import pulls
+from _github import client, pulls
 from _github.client import OpsError
 
 
@@ -50,7 +50,7 @@ class GetPrTest(unittest.TestCase):
 
     def test_current_branch_in_checkout_repo(self):
         with (
-            mock.patch.object(pulls, "git", return_value="feat"),
+            mock.patch.object(client, "git", return_value="feat"),
             mock.patch.object(pulls, "api", return_value=[]) as api,
         ):
             self.assertIsNone(pulls.get_pr())
@@ -60,7 +60,7 @@ class GetPrTest(unittest.TestCase):
 
     def test_detached_head(self):
         with (
-            mock.patch.object(pulls, "git", return_value=""),
+            mock.patch.object(client, "git", return_value=""),
             mock.patch.object(pulls, "api") as api,
             self.assertRaises(OpsError),
         ):

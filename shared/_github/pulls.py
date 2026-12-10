@@ -4,12 +4,11 @@ import re
 from urllib.parse import quote
 
 from .client import (
-    OpsError,
     api,
     api_list,
+    current_branch,
     fields,
     gh,
-    git,
     in_cloud,
     parse_ref,
     repo_flags,
@@ -48,18 +47,20 @@ def pr_summary(pr):
     }
 
 
+def branch_pr_number(branch, repo=None):
+    """The number of a branch's open PR, or None if it has none."""
+    owner = repo.split("/")[0] if repo else "{owner}"
+    head = quote(f"{owner}:{branch}", safe=":{}")
+    found = api(f"{repo_path(repo)}/pulls?head={head}&state=open")
+    return found[0]["number"] if found else None
+
+
 def get_pr(number: int | None = None, *, repo=None, branch=None):
     """A PR, or a branch's open PR when no number is given; None if none."""
     if number is None:
-        branch = branch or git("branch", "--show-current")
-        if not branch:
-            raise OpsError("not on a branch; pass --branch")
-        owner = repo.split("/")[0] if repo else "{owner}"
-        head = quote(f"{owner}:{branch}", safe=":{}")
-        found = api(f"{repo_path(repo)}/pulls?head={head}&state=open")
-        if not found:
+        number = branch_pr_number(branch or current_branch(), repo)
+        if number is None:
             return None
-        number = found[0]["number"]
     return pr_summary(api(f"{repo_path(repo)}/pulls/{number}"))
 
 
@@ -75,7 +76,7 @@ def issue_prs(ref):
 
 def create_pr(*, title, body, base, head=None, draft=False, repo=None):
     """Open a PR; its number and URL."""
-    head = head or git("branch", "--show-current")
+    head = head or current_branch()
     args = fields(title=title, body=body, base=base, head=head)
     pr = api(
         f"{repo_path(repo)}/pulls", *args, *(["-F", "draft=true"] if draft else [])

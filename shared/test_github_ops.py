@@ -80,7 +80,7 @@ class OutputTest(unittest.TestCase):
 
     def test_json_including_null(self):
         with (
-            mock.patch.object(pulls, "git", return_value="feat"),
+            mock.patch.object(client, "git", return_value="feat"),
             mock.patch.object(pulls, "api", return_value=[]),
         ):
             self.assertEqual(self.run_main("pr"), ("null\n", 0))

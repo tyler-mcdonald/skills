@@ -32,6 +32,14 @@ def git(*args):
     ).stdout.strip()
 
 
+def current_branch():
+    """The checked-out branch; raises on a detached HEAD."""
+    branch = git("branch", "--show-current")
+    if not branch:
+        raise OpsError("not on a branch; pass --branch")
+    return branch
+
+
 def in_cloud():
     """Whether this is a Claude Code cloud session, where GraphQL is blocked."""
     return os.environ.get("CLAUDE_CODE_REMOTE") == "true"
