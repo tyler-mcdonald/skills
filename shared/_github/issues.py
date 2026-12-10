@@ -30,9 +30,9 @@ def create_issue(*, title, body, repo=None):
     return {"number": issue["number"], "url": issue["html_url"]}
 
 
-def edit_issue(ref, *, title=None, body=None) -> None:
-    """Change an issue's title or body."""
-    api(issue_path(ref), "-X", "PATCH", *fields(title=title, body=body))
+def edit_issue(ref, *, title=None, body=None, status=None) -> None:
+    """Change an issue's title, body or status."""
+    api(issue_path(ref), "-X", "PATCH", *fields(title=title, body=body, status=status))
 
 
 def add_blocker(ref, blocker) -> None:
