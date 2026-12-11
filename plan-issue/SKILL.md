@@ -3,14 +3,12 @@ name: plan-issue
 description: Plan a GitHub issue and write the plan into it, without implementing it. Use when an issue needs planning (asked for or no requirements), to put a plan agreed in chat into an issue, or to split an issue into sub-issues.
 ---
 
-`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
-
 Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent implements it from there.
 
 ## Steps
 
 1. Get the issue
-   - If there is one, fetch it with its comments (`<ops> issue <ref>`) and confirm its number and title with the user in one line.
+   - If there is one, fetch it with its comments (`ghx issue <ref>`) and confirm its number and title with the user in one line.
    - If there isn't, **Write it** creates it.
 
 2. Agree on a plan
@@ -33,8 +31,8 @@ Takes a GitHub issue to an agreed plan recorded on the issue. A separate agent i
    - Write the plan into the issue with the `manage-issue` skill. When splitting, move the requirements into the sub-issues and leave the parent with only the overview and shared context.
 
 5. Label it planned
-   - Make sure each labeled issue's repo has the label: `<ops> ensure-label planned --color fdf8e4 --description "Planned and ready to work" --repo <owner>/<repo>`.
-   - Add it to every issue written in **Write it**, including new sub-issues: `<ops> add-label <ref> planned`.
+   - Make sure each labeled issue's repo has the label: `ghx ensure-label planned --color fdf8e4 --description "Planned and ready to work" --repo <owner>/<repo>`.
+   - Add it to every issue written in **Write it**, including new sub-issues: `ghx add-label <ref> planned`.
 
 6. Report and stop
    - Give the issue URL.

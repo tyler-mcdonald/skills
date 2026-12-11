@@ -3,22 +3,20 @@ name: open-pr
 description: Open or update a branch's pull request. Use whenever opening a PR.
 ---
 
-`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
-
 - After this skill's rules, apply any PR conventions in the repo's CLAUDE.md (e.g. allowed scopes). They take precedence where they're more specific.
 
 ## Steps
 
 1. Find the PR
-   - Look for the branch's open PR with `<ops> pr`. `<n>` is its `number`.
+   - Look for the branch's open PR with `ghx pr`. `<n>` is its `number`.
 
 2. Update or Create
-   - If it has one, set its title and body: `<ops> edit-pr <n> --title "<title>" --body "<body>"`.
-   - Otherwise create it ready for review, or as a draft if the caller asks (`--draft`): `<ops> create-pr --title "<title>" --body "<body>" --base <base>`. The base is the branch it's stacked on, if any, else the default branch.
+   - If it has one, set its title and body: `ghx edit-pr <n> --title "<title>" --body "<body>"`.
+   - Otherwise create it ready for review, or as a draft if the caller asks (`--draft`): `ghx create-pr --title "<title>" --body "<body>" --base <base>`. The base is the branch it's stacked on, if any, else the default branch.
 
 3. Mark It Ready
    - Skip this if the caller asks for a draft or the PR is already ready.
-   - `<ops> ready <n>`.
+   - `ghx ready <n>`.
 
 ## PR body
 

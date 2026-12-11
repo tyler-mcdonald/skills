@@ -3,8 +3,6 @@ name: run-checks
 description: Run a branch's checks and fix what fails, in CI if the repo has it, otherwise locally. Use only when a skill's step tells you to invoke it.
 ---
 
-`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
-
 ## Steps
 
 1. Find CI
@@ -16,12 +14,12 @@ description: Run a branch's checks and fix what fails, in CI if the repo has it,
    - If the branch has no PR, open one with the `open-pr` skill.
 
 3. Watch CI
-   - Run `<ops> watch-checks` in the background and wait for it to finish. It prints each run's conclusion and exits non-zero if any failed or none succeeded.
+   - Run `ghx watch-checks` in the background and wait for it to finish. It prints each run's conclusion and exits non-zero if any failed or none succeeded.
    - If every check passes, stop here.
    - If it found no runs, or none succeeded but none failed, stop and report its output: there's no failed run to fix.
 
 4. Fix Failures
-   - Read the failed run's log with `<ops> failed-log <run id>`.
+   - Read the failed run's log with `ghx failed-log <run id>`.
    - If the failure is outside the branch's changes (a workflow, secret, or infrastructure problem), stop and report the failing check and its log.
    - Otherwise fix it, commit, push, and go to "Watch CI".
 
