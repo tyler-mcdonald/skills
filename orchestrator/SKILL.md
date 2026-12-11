@@ -20,8 +20,7 @@ model: sonnet
    2. Otherwise invoke `user-qa` in the worktree and wait for it to finish, then commit and `git push` any fixes.
 
 4. Finish
-   1. Spawn a fresh Sonnet subagent with the finish message.
-   2. Wait for its reply, then give its report as yours.
+   - Run the Finish steps yourself for the PR, in the worktree.
 
 ## Finish steps
 
@@ -52,11 +51,3 @@ model: sonnet
 
 7. Report
    - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot review's outcome, the CI outcome, and the PR's full URL.
-
-## Spawn messages
-
-`<skill dir>` is this skill's base directory.
-
-Finish:
-
-> Read `<skill dir>/SKILL.md` and run its Finish steps for PR `<pr>` on `<issue url>`, base branch `<base branch>`. Work in `<worktree path>`. Reply with the Report.
