@@ -140,3 +140,23 @@ class AddLabelTest(unittest.TestCase):
         with mock.patch.object(issues, "api") as api:
             issues.add_label("https://github.com/o/r/pull/4", "bug")
         api.assert_called_once_with("repos/o/r/issues/4/labels", "-f", "labels[]=bug")
+
+
+class AddSubIssueTest(unittest.TestCase):
+    def test_links_by_child_id(self):
+        with mock.patch.object(issues, "api", side_effect=[issue(2), None]) as api:
+            issues.add_sub_issue("o/r#1", "o/r#2")
+        self.assertEqual(api.call_args_list[0].args, ("repos/o/r/issues/2",))
+        self.assertEqual(
+            api.call_args_list[1].args,
+            ("repos/o/r/issues/1/sub_issues", "-F", "sub_issue_id=1002"),
+        )
+
+
+class SubIssuesTest(unittest.TestCase):
+    def test_only_open_sub_issues_in_order(self):
+        subs = [issue(3), issue(2, state="closed"), issue(4)]
+        with mock.patch.object(issues, "api_list", return_value=subs) as api_list:
+            result = issues.sub_issues("o/r#1")
+        api_list.assert_called_once_with("repos/o/r/issues/1/sub_issues")
+        self.assertEqual([i["number"] for i in result], [3, 4])

@@ -34,6 +34,8 @@ COMMANDS = {
     "edit-issue": issues.edit_issue,
     "add-blocker": issues.add_blocker,
     "blockers": issues.open_blockers,
+    "add-sub-issue": issues.add_sub_issue,
+    "sub-issues": issues.sub_issues,
     "ensure-label": issues.ensure_label,
     "add-label": issues.add_label,
     "pr": pulls.get_pr,
