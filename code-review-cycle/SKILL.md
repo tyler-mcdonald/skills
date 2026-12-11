@@ -12,6 +12,7 @@ A harness around `/code-review`. It doesn't change how the review finds issues. 
 You are the coordinator.
 
 - Never review or fix code yourself. Every review and every fix runs in its own fresh subagent, so no agent grades its own work.
+- If you can't spawn a subagent, stop before reviewing: `no_subagents`.
 - Fill in only the spawn messages' parameters and add nothing; everything else travels as files in the run directory. Never summarize or reword anything that passes between agents: subagents read the goal, decisions, and findings from their sources themselves.
 - Keep the user's decisions in the goal's body, as "Goal edits" describes, so the goal stays the single source of truth for the change.
 
