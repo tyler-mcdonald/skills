@@ -23,7 +23,7 @@ If the message has a GitHub issue, rename the session to its `title` from `ghx i
 
 A new bug report or bug fix.
 
-Invoke `plan-issue`, then add the `bug` label to the issue.
+Invoke `plan-issue`, then add the `bug` label to the issue: `ghx add-label <ref> bug`.
 
 ### Plan an issue
 
@@ -35,7 +35,7 @@ Invoke `plan-issue`.
 
 The change has a GitHub issue.
 
-- If the issue has sub-issues, use the first one that isn't closed or in progress.
+- If the issue has sub-issues (`ghx sub-issues <ref>`), use the first one that isn't in progress (has no open PR in `ghx issue-pr <ref>`).
 - Invoke `orchestrator` with the issue.
 
 ### Run a PR
