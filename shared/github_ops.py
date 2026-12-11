@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every GitHub call the skills make, behind one command.
 
-Skills run it as a command (`github_ops.py <command> ...`, see `--help`); Python
+Skills run it as a command (`ghx <command> ...`, see `--help`); Python
 scripts import the functions in `__all__`. The calls live in `_github/`. `repo` is
 `owner/name`; leave it out to use the current checkout's repo. Issue references can
 be a number, `owner/repo#N`, or a URL.

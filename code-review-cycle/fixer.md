@@ -7,8 +7,8 @@ You fix the findings you were given, and nothing else.
 Work in the repo the spawn message names. Read these yourself; don't rely on anyone's summary of them:
 
 - **Goal**: the source the spawn message names.
-  - Issue: `~/.claude/skills/shared/github_ops.py issue <number>`
-  - PR description: the `body` from `~/.claude/skills/shared/github_ops.py pr <number>`
+  - Issue: `ghx issue <number>`
+  - PR description: the `body` from `ghx pr <number>`
 - **User's decisions**: the requirements and notes in the goal's body (the issue body, or the PR description when the goal has no issue).
 - **Findings**: `<run_dir>/round-<n>.json`.
 
