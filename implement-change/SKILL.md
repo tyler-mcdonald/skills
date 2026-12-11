@@ -3,12 +3,10 @@ name: implement-change
 description: Implement an issue or requested change in the current worktree and open its PR. Use when asked to implement an issue or make a change.
 ---
 
-`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
-
 ## Steps
 
 1. Read the Goal
-   - For an issue, read it with its comments (`<ops> issue <ref>`), and any linked or parent issues and docs. Together they are the plan.
+   - For an issue, read it with its comments (`ghx issue <ref>`), and any linked or parent issues and docs. Together they are the plan.
 
 2. Make the Change
    - Commit preparatory refactors as separate `refactor:` commits before the feature commits.

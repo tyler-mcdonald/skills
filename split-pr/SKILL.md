@@ -3,8 +3,6 @@ name: split-pr
 description: Split a PR's behavior-preserving refactors and unrelated changes into stacked PRs, without changing its code. Use when asked to split a PR.
 ---
 
-`<ops>` is `~/.claude/skills/shared/github_ops.py`, which runs every GitHub command.
-
 The goal is to let the human who gives the final review read the prep work first and the feature last, each as a smaller diff, without the PR's code changing.
 
 ## Steps
@@ -20,5 +18,5 @@ The goal is to let the human who gives the final review read the prep work first
 
 3. Restack the PR
    1. Check out the PR's branch, `git merge -s ours --no-edit <last split branch>`, then `git push`.
-   2. `<ops> edit-pr <pr> --base <last split branch>`.
+   2. `ghx edit-pr <pr> --base <last split branch>`.
    3. Reply with the stack's PR URLs in review order.
