@@ -1,4 +1,4 @@
-"""Issues, their blockers, and labels."""
+"""Issues, their blockers and sub-issues, and labels."""
 
 import subprocess
 from urllib.parse import quote
@@ -35,24 +35,47 @@ def edit_issue(ref, *, title=None, body=None, status=None) -> None:
     api(issue_path(ref), "-X", "PATCH", *fields(title=title, body=body, status=status))
 
 
+def issue_id(ref):
+    """The REST id of an issue, which links between issues take."""
+    return api(issue_path(ref))["id"]
+
+
+def open_issues(path):
+    """The open issues of a REST list."""
+    return [
+        {
+            "number": i["number"],
+            "title": i["title"],
+            "url": i["html_url"],
+            "repo": repo_of(i),
+        }
+        for i in api_list(path)
+        if i["state"] == "open"
+    ]
+
+
 def add_blocker(ref, blocker) -> None:
     """Record that the issue is blocked by another one."""
-    blocker_id = api(issue_path(blocker))["id"]
-    api(f"{issue_path(ref)}/dependencies/blocked_by", "-F", f"issue_id={blocker_id}")
+    api(
+        f"{issue_path(ref)}/dependencies/blocked_by",
+        "-F",
+        f"issue_id={issue_id(blocker)}",
+    )
 
 
 def open_blockers(ref):
     """The open issues blocking an issue."""
-    return [
-        {
-            "number": b["number"],
-            "title": b["title"],
-            "url": b["html_url"],
-            "repo": repo_of(b),
-        }
-        for b in api_list(f"{issue_path(ref)}/dependencies/blocked_by")
-        if b["state"] == "open"
-    ]
+    return open_issues(f"{issue_path(ref)}/dependencies/blocked_by")
+
+
+def add_sub_issue(parent, child) -> None:
+    """Make an issue a sub-issue of another one."""
+    api(f"{issue_path(parent)}/sub_issues", "-F", f"sub_issue_id={issue_id(child)}")
+
+
+def sub_issues(ref):
+    """An issue's open sub-issues, in order."""
+    return open_issues(f"{issue_path(ref)}/sub_issues")
 
 
 def ensure_label(name, *, color=None, description=None, repo=None) -> None:
