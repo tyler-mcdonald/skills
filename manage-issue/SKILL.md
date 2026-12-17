@@ -27,7 +27,7 @@ For a parent issue, the body is one sentence describing its highest-level behavi
 ## Steps
 
 1. Review the draft
-   - Spawn a fresh Haiku subagent with the draft.
+   - Spawn a fresh Sonnet subagent with the draft.
    - Ask it to flag each problem with a suggested fix, treating details the user chose as requirements:
      - The first sentence gives the why and doesn't repeat a requirement.
      - Each requirement is one behavior that can be checked pass or fail.
