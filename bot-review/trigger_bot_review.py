@@ -49,11 +49,14 @@ def tick(body, label):
     return ticked if count else None
 
 
+def bot_comments(comments, bot):
+    """The comments the bot wrote."""
+    return [c for c in comments if (c.get("user") or {}).get("login") == bot["login"]]
+
+
 def find_box(comments, bot):
     """(comment id, ticked body) of the bot's first comment with an unticked box."""
-    for comment in comments:
-        if (comment.get("user") or {}).get("login") != bot["login"]:
-            continue
+    for comment in bot_comments(comments, bot):
         ticked = tick(comment["body"], bot["box"])
         if ticked is not None:
             return comment["id"], ticked
@@ -94,7 +97,11 @@ def trigger(pr, repo, bot):
         BOX_POLL_SECONDS,
     )
     if found is None:
-        sys.exit(f"no {bot['box']!r} box found in {bot['login']}'s comments")
+        comments = bot_comments(github_ops.pr_comments(pr, repo), bot)
+        sys.exit(
+            f"no {bot['box']!r} box found in {bot['login']}'s comments:\n\n"
+            + "\n\n---\n\n".join(c["body"] for c in comments)
+        )
     comment_id, body = found
     github_ops.edit_comment(comment_id, body, repo)
     return comment_id
