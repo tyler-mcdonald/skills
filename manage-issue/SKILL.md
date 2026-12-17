@@ -47,6 +47,7 @@ For a parent issue, the body is one sentence describing its highest-level behavi
    - For an existing issue, use `ghx edit-issue <ref> --body-file <file>`.
    - Otherwise, `ghx create-issue --title "<title>" --body-file <file>`, with `--repo <owner>/<repo>` for another repo.
    - Record blockers as `blocked by` relationships, not in Notes: `ghx add-blocker <blocked ref> <blocker ref>`.
+   - Link each sub-issue to its parent: `ghx add-sub-issue <parent ref> <sub-issue ref>`.
 
 ## Example
 
