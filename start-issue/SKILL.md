@@ -14,4 +14,5 @@ description: Set up a GitHub issue for work and open its draft PR. Use before wo
 5. Open a draft PR so the board shows the issue in progress. Skip this if `ghx pr --repo <repo>` already prints one.
    1. `git commit --allow-empty -m "Start #<n>"`, then `git push -u origin HEAD`.
    2. `ghx create-pr --title "<issue title>" --body "Closes #<n>" --base <base> --draft --repo <repo>`. `open-pr` rewrites the title and body later.
-6. Return the issue number, title, URL, branch, base branch, worktree path, and PR URL.
+6. If the issue has a `parent`, set it in progress: `ghx edit-issue <parent> --status "In progress"`.
+7. Return the issue number, title, URL, branch, base branch, worktree path, and PR URL.

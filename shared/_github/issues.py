@@ -17,11 +17,18 @@ def get_issue(ref):
         "body": issue["body"] or "",
         "url": issue["html_url"],
         "state": issue["state"],
+        "parent": parent_url(issue),
         "comments": [
             {"author": (c["user"] or {}).get("login"), "body": c["body"]}
             for c in api_list(f"{path}/comments")
         ],
     }
+
+
+def parent_url(issue):
+    """The URL of an issue's parent issue, or None."""
+    url = issue.get("parent_issue_url")
+    return url and url.replace("https://api.github.com/repos/", "https://github.com/")
 
 
 def create_issue(*, title, body, repo=None):
