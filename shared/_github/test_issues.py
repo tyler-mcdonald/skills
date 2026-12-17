@@ -46,12 +46,20 @@ class GetIssueTest(unittest.TestCase):
                 "body": "",
                 "url": "https://github.com/o/r/issues/5",
                 "state": "open",
+                "parent": None,
                 "comments": [
                     {"author": "ann", "body": "hi"},
                     {"author": None, "body": "x"},
                 ],
             },
         )
+
+    def test_parent_url(self):
+        sub = {
+            **issue(5),
+            "parent_issue_url": "https://api.github.com/repos/o/r/issues/1",
+        }
+        self.assertEqual(issues.parent_url(sub), "https://github.com/o/r/issues/1")
 
 
 class CreateIssueTest(unittest.TestCase):
