@@ -94,7 +94,15 @@ def trigger(pr, repo, bot):
         BOX_POLL_SECONDS,
     )
     if found is None:
-        sys.exit(f"no {bot['box']!r} box found in {bot['login']}'s comments")
+        bodies = [
+            comment["body"]
+            for comment in github_ops.pr_comments(pr, repo)
+            if (comment.get("user") or {}).get("login") == bot["login"]
+        ]
+        sys.exit(
+            f"no {bot['box']!r} box found in {bot['login']}'s comments:\n\n"
+            + "\n\n---\n\n".join(bodies)
+        )
     comment_id, body = found
     github_ops.edit_comment(comment_id, body, repo)
     return comment_id
