@@ -17,7 +17,7 @@ If none match, ask which repo. Work from that repo's local checkout.
 
 Resolve the repo, pick the one route below that fits the first message, say it in one line, then follow it.
 
-If the message has a GitHub issue, rename the session to its `title` from `ghx issue <issue>`.
+If the message has a GitHub issue, once the route has picked which issue to work on, rename the session to that issue's `title` from `ghx issue <issue>`.
 
 ### Bug
 
