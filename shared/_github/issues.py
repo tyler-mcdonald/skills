@@ -1,9 +1,12 @@
 """Issues, their blockers and sub-issues, and labels."""
 
 import subprocess
+import sys
 from urllib.parse import quote
 
-from .client import api, api_list, fields, issue_path, repo_of, repo_path
+from .client import api, api_list, fields, in_cloud, issue_path, repo_of, repo_path
+
+BOARD_STATUSES = ("In progress",)
 
 
 def get_issue(ref):
@@ -38,8 +41,48 @@ def create_issue(*, title, body, repo=None):
 
 
 def edit_issue(ref, *, title=None, body=None, status=None) -> None:
-    """Change an issue's title, body or status."""
-    api(issue_path(ref), "-X", "PATCH", *fields(title=title, body=body, status=status))
+    """Change an issue's title, body or status, and its board status too."""
+    args = fields(title=title, body=body, status=status)
+    issue = api(issue_path(ref), "-X", "PATCH", *args)
+    if status in BOARD_STATUSES:
+        set_board_status(issue, status)
+
+
+def set_board_status(issue, status):
+    """Set the Status column of the issue on each of its repo owner's boards."""
+    if in_cloud():
+        print("warning: boards are unreachable from the cloud", file=sys.stderr)
+        return
+    owner = repo_of(issue).split("/")[0]
+    kind = "orgs" if api(f"users/{owner}")["type"] == "Organization" else "users"
+    for project in api_list(f"{kind}/{owner}/projectsV2"):
+        path = f"{kind}/{owner}/projectsV2/{project['number']}"
+        item = next(
+            (
+                i
+                for i in api_list(f"{path}/items")
+                if (i.get("content") or {}).get("html_url") == issue["html_url"]
+            ),
+            None,
+        )
+        if not item:
+            continue
+        column = next(
+            (f for f in api_list(f"{path}/fields") if f["name"] == "Status"), None
+        )
+        option = column and next(
+            (o for o in column["options"] if o["name"]["raw"] == status), None
+        )
+        if option:
+            api(
+                f"{path}/items/{item['id']}",
+                "-X",
+                "PATCH",
+                "-F",
+                f"fields[][id]={column['id']}",
+                "-f",
+                f"fields[][value]={option['id']}",
+            )
 
 
 def issue_id(ref):

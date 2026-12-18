@@ -82,6 +82,79 @@ class EditIssueTest(unittest.TestCase):
             "repos/{owner}/{repo}/issues/3", "-X", "PATCH", "-f", "title=New"
         )
 
+    def test_non_board_status_skips_board(self):
+        with (
+            mock.patch.object(issues, "api") as api,
+            mock.patch.object(issues, "set_board_status") as board,
+        ):
+            issues.edit_issue("o/r#3", status="Backlog")
+        api.assert_called_once_with(
+            "repos/o/r/issues/3", "-X", "PATCH", "-f", "status=Backlog"
+        )
+        board.assert_not_called()
+
+    def test_board_status_sets_board(self):
+        with (
+            mock.patch.object(issues, "api", return_value=issue(3)),
+            mock.patch.object(issues, "set_board_status") as board,
+        ):
+            issues.edit_issue("o/r#3", status="In progress")
+        board.assert_called_once_with(issue(3), "In progress")
+
+
+class SetBoardStatusTest(unittest.TestCase):
+    def lists(self, path):
+        """REST lists of one board holding issue 3 and one without it."""
+        return {
+            "users/o/projectsV2": [{"number": 1}, {"number": 2}],
+            "users/o/projectsV2/1/items": [
+                {"id": 7, "content": {"html_url": "https://github.com/o/r/issues/3"}},
+            ],
+            "users/o/projectsV2/2/items": [{"id": 8, "content": None}],
+            "users/o/projectsV2/1/fields": [
+                {"id": 4, "name": "Title"},
+                {
+                    "id": 5,
+                    "name": "Status",
+                    "options": [
+                        {"id": "a", "name": {"raw": "Backlog"}},
+                        {"id": "b", "name": {"raw": "In progress"}},
+                    ],
+                },
+            ],
+        }[path]
+
+    def test_sets_status_on_boards_holding_issue(self):
+        with (
+            mock.patch.object(issues, "in_cloud", return_value=False),
+            mock.patch.object(issues, "api", return_value={"type": "User"}) as api,
+            mock.patch.object(issues, "api_list", side_effect=self.lists),
+        ):
+            issues.set_board_status(issue(3), "In progress")
+        self.assertEqual(api.call_args_list[0].args, ("users/o",))
+        self.assertEqual(
+            api.call_args_list[1].args,
+            (
+                "users/o/projectsV2/1/items/7",
+                "-X",
+                "PATCH",
+                "-F",
+                "fields[][id]=5",
+                "-f",
+                "fields[][value]=b",
+            ),
+        )
+        self.assertEqual(api.call_count, 2)
+
+    def test_skips_in_cloud(self):
+        with (
+            mock.patch.object(issues, "in_cloud", return_value=True),
+            mock.patch.object(issues, "api") as api,
+            mock.patch("sys.stderr"),
+        ):
+            issues.set_board_status(issue(3), "In progress")
+        api.assert_not_called()
+
 
 class AddBlockerTest(unittest.TestCase):
     def test_links_by_blocker_id(self):
