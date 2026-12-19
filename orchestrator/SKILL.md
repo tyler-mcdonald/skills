@@ -48,7 +48,8 @@ model: sonnet
 6. Bot Review
    1. `git push` (never force-push).
    2. Invoke `run-checks`.
-   3. Invoke `bot-review` with the PR number.
+   3. Mark the PR ready: `ghx ready <n>`.
+   4. Invoke `bot-review` with the PR number.
 
 7. Report
    - Keep it brief: where it stopped and why, or the final score, plus any refine findings applied and rejected, any split PRs' full URLs, the bot review's outcome, the CI outcome, and the PR's full URL.

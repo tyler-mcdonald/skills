@@ -113,8 +113,7 @@ def review_done(repo, comment_id, bot):
 
 
 def trigger_bot_review(pr, repo, root):
-    """Mark the PR ready for review, trigger the bot, and wait for the result."""
-    github_ops.mark_ready(pr, repo=repo)
+    """Trigger the bot and wait for the result."""
     bot = pick_bot(root)
     if bot is None:
         return "none"
