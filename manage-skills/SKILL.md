@@ -6,7 +6,8 @@ description: Add, edit, or remove a skill. Use whenever the user wants to add, e
 ## Steps
 
 1. Set Up Worktree
-   - From a local checkout of `tyler-mcdonald/skills`, invoke `setup-worktree` with a short title for the change (e.g. "Add update-skill").
+   - Skip this step in a cloud session, which has its own clone.
+   - From a local checkout of the repo the skill lives in, invoke `setup-worktree` with a short title for the change (e.g. "Add update-skill").
    - Stay in that worktree for every step.
 
 2. Edit the Skill
@@ -21,7 +22,7 @@ description: Add, edit, or remove a skill. Use whenever the user wants to add, e
 
 4. Open the PR
    - Commit with a short, single-line message.
-   - `git push -u origin HEAD`, then open the PR into main with the `open-pr` skill.
+   - `git push -u origin HEAD`, then open the PR into main, using the `open-pr` skill if it's installed.
    - Return the PR URL.
 
 ## Writing rules
