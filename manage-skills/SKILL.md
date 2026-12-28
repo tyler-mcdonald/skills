@@ -5,23 +5,19 @@ description: Add, edit, or remove a skill. Use whenever the user wants to add, e
 
 ## Steps
 
-1. Set Up Worktree
-   - From a local checkout of `tyler-mcdonald/skills`, invoke `setup-worktree` with a short title for the change (e.g. "Add update-skill").
-   - Stay in that worktree for every step.
-
-2. Edit the Skill
+1. Edit the Skill
    - Each skill lives in `<skill-name>/SKILL.md` with `name` and `description` frontmatter.
    - Follow the Writing rules, and match the style of the existing skills.
    - Use the simplest solution that works (e.g. don't default to a script when a setting alone will do).
    - Renaming a skill: search the other skills for references to the old name and update them too, so names don't drift out of sync.
 
-3. Review the Edit
+2. Review the Edit
    - Spawn a fresh Haiku subagent with only the changed skill files and the repo's other skills, for one review pass on the changed lines. Include the Review checklist in its prompt.
    - Apply its findings, except any that drop something the user asked for.
 
-4. Open the PR
-   - Commit with a short, single-line message.
-   - `git push -u origin HEAD`, then open the PR into main with the `open-pr` skill.
+3. Open the PR
+   - Commit on a branch with a short, single-line message.
+   - Open a PR into `main`.
    - Return the PR URL.
 
 ## Writing rules
