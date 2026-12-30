@@ -8,15 +8,15 @@ description: Open or update a branch's pull request. Use whenever opening a PR.
 ## Steps
 
 1. Find the PR
-   - Look for the branch's open PR with `ghx pr`. `<n>` is its `number`.
+   - Look for the branch's open PR.
 
 2. Update or Create
-   - If it has one, set its title and body: `ghx edit-pr <n> --title "<title>" --body "<body>"`.
-   - Otherwise create it ready for review, or as a draft if the caller asks (`--draft`): `ghx create-pr --title "<title>" --body "<body>" --base <base>`. The base is the branch it's stacked on, if any, else the default branch.
+   - If it has one, set its title and body.
+   - Otherwise create it ready for review, or as a draft if the caller asks. The base is the branch it's stacked on, if any, else the default branch.
 
 3. Mark It Ready
    - Skip this if the caller asks for a draft or the PR is already ready.
-   - `ghx ready <n>`.
+   - Mark the PR ready for review.
 
 ## PR body
 
